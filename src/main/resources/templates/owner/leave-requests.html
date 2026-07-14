@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leave Requests - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="leave-requests-page">
+<div class="leave-requests-sidebar">
+  <div class="leave-requests-logo-section">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h2>MessMate</h2>
+  </div>
+  <a href="/owner/dashboard">🏠 Dashboard</a>
+  <a href="/owner/mess-owner-details">🏢 Mess Details</a>
+  <a href="/owner/attendance">📊 Attendance</a>
+  <a href="/owner/generate-bill-section">🧾 Generate Bill</a>
+  <a href="/owner/payments">💳 Payments</a>
+  <a href="/owner/monthly-status">📅 Monthly Status</a>
+  <a href="/owner/customer-details">👥 Customers</a>
+  <a href="/owner/leave-requests" class="active">🚪 Leave Requests</a>
+  <a href="/logout" class="logout">⬅️ Logout</a>
+</div>
+
+<div class="leave-requests-main">
+  <div class="leave-requests-page-header">
+    <h1>🚪 Leave Requests</h1>
+    <a href="/owner/dashboard" class="back-btn">← Dashboard</a>
+  </div>
+
+  <div th:if="${param.finalized}" style="background:rgba(40,167,69,0.15);border:1px solid rgba(40,167,69,0.3);color:#4dcc70;padding:13px 18px;border-radius:12px;font-weight:600;font-size:13px;margin-bottom:20px;">
+    ✅ Leave finalized — the customer has been removed from the mess.
+  </div>
+
+  <div class="summary-grid">
+    <div class="s-card yellow">
+      <h4>⏳ Pending</h4>
+      <div class="num" th:text="${totalPending}">0</div>
+    </div>
+    <div class="s-card green">
+      <h4>✅ Accepted</h4>
+      <div class="num" th:text="${totalAccepted}">0</div>
+    </div>
+    <div class="s-card blue">
+      <h4>📋 Total</h4>
+      <div class="num" th:text="${totalRequests}">0</div>
+    </div>
+  </div>
+
+  <!-- Pending -->
+  <div class="section-title">⏳ Pending Requests</div>
+  <div th:if="${#lists.isEmpty(pendingRequests)}" class="empty-state">
+    <div class="icon">✅</div>
+    <p>No pending leave requests</p>
+  </div>
+  <div th:each="req : ${pendingRequests}" class="request-card">
+    <div class="rc-top">
+      <div>
+        <div class="rc-name" th:text="${req.customerName}"></div>
+        <div class="rc-mess" th:text="${req.messName}"></div>
+      </div>
+      <span class="badge badge-pending">⏳ PENDING</span>
+    </div>
+    <div class="rc-reason" th:text="${req.reason}"></div>
+    <div class="rc-meta">
+      <span>📞 <strong th:text="${req.phone}"></strong></span>
+      <span>📅 Requested: <strong th:text="${req.requestDate}"></strong></span>
+    </div>
+    <div class="action-btns">
+      <a th:href="@{'/owner/leave-requests/accept/' + ${req.id}}" class="btn-accept">✅ Accept &amp; Generate Bill</a>
+      <form th:action="@{'/owner/leave-requests/reject/' + ${req.id}}" method="post" style="display:inline;">
+        <button type="submit" class="btn-reject" onclick="return confirm('Reject this leave request?')">❌ Reject</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- All History -->
+  <div class="section-title">📋 All Leave Requests History</div>
+  <div th:if="${#lists.isEmpty(allRequests)}" class="empty-state">
+    <div class="icon">📭</div>
+    <p>No leave requests yet</p>
+  </div>
+  <div th:each="req : ${allRequests}" class="request-card">
+    <div class="rc-top">
+      <div>
+        <div class="rc-name" th:text="${req.customerName}"></div>
+        <div class="rc-mess" th:text="${req.messName}"></div>
+      </div>
+      <span th:if="${req.status == 'PENDING'}"  class="badge badge-pending">⏳ PENDING</span>
+      <span th:if="${req.status == 'ACCEPTED'}" class="badge badge-accepted">✅ ACCEPTED</span>
+      <span th:if="${req.status == 'REJECTED'}" class="badge badge-rejected">❌ REJECTED</span>
+    </div>
+    <div class="rc-meta">
+      <span>📞 <strong th:text="${req.phone}"></strong></span>
+      <span>📅 <strong th:text="${req.requestDate}"></strong></span>
+    </div>
+    <div class="action-btns">
+      <a th:if="${req.status == 'ACCEPTED'}"
+         th:href="@{'/owner/leave-requests/bill/' + ${req.id}}"
+         class="btn-bill">📄 View Final Bill</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

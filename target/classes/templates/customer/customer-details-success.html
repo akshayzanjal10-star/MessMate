@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joined Successfully - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id=joined-success-page>
+<div class="joined-success-card">
+  <div class="joined-success-icon">🎉</div>
+  <h1>Joined Successfully!</h1>
+  <p class="msg" th:text="${successMessage != null ? successMessage : 'You have successfully joined the mess!'}">Success</p>
+  <!-- Go to customer dashboard (logged in customer) -->
+  <a href="/customer/dashboard" class="btn btn-dash">🏠 Go to Dashboard</a>
+  <a href="/customer/my-mess"   class="btn btn-mess">🏢 View My Mess Details</a>
+</div>
+</body>
+</html>

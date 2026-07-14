@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MessMate — Smart Mess Management</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="messmate-index-page">
+
+<!-- ════════ NAVBAR ════════ -->
+<nav class="messmate-index-nav">
+  <a href="/" class="messmate-index-logo">
+    <img
+      src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg"
+      alt="MessMate Logo">
+    <div class="messmate-index-logo-text">Mess<span>Mate</span></div>
+  </a>
+
+  <div class="messmate-index-nav-links">
+    <a href="/owner/login"    class="messmate-index-nav-btn messmate-index-btn-owner">🏪 Owner Login</a>
+    <a href="/customer/login" class="messmate-index-nav-btn messmate-index-btn-customer">👤 Customer Login</a>
+    <a href="/home"           class="messmate-index-nav-btn messmate-index-btn-outline">✨ Create Account</a>
+  </div>
+
+  <button class="messmate-index-hamburger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile Nav -->
+<div class="messmate-index-mobile-nav" id="mobileNav">
+  <a href="/owner/login"    class="messmate-index-nav-btn messmate-index-btn-owner">🏪 Owner Login</a>
+  <a href="/customer/login" class="messmate-index-nav-btn messmate-index-btn-customer">👤 Customer Login</a>
+  <a href="/home"           class="messmate-index-nav-btn messmate-index-btn-outline">✨ Create Account</a>
+</div>
+
+<!-- ════════ HERO ════════ -->
+<section class="messmate-index-hero">
+  <div class="messmate-index-hero-inner">
+
+    <h1 class="messmate-index-hero-title">
+      Manage Your Mess
+      <span class="messmate-index-accent">Smarter &amp; Faster</span>
+    </h1>
+
+    <p class="messmate-index-hero-sub">
+      MessMate helps mess owners track attendance, manage customers,
+      generate bills, and accept payments — all in one place.
+      Customers can view meals, bills, and payment history anytime.
+    </p>
+
+    <div class="messmate-index-hero-btns">
+      <a href="/home"           class="messmate-index-hero-btn messmate-index-hb-primary">🚀 Get Started Free</a>
+      <a href="/owner/login"    class="messmate-index-hero-btn messmate-index-hb-secondary">🏪 Owner Login</a>
+      <a href="/customer/login" class="messmate-index-hero-btn messmate-index-hb-secondary">👤 Customer Login</a>
+    </div>
+
+    <div class="messmate-index-hero-pills">
+      <div class="messmate-index-hero-pill"><span class="messmate-index-hero-pill-icon">✅</span> No setup fees</div>
+      <div class="messmate-index-hero-pill"><span class="messmate-index-hero-pill-icon">📱</span> Mobile friendly</div>
+      <div class="messmate-index-hero-pill"><span class="messmate-index-hero-pill-icon">🔐</span> Secure &amp; reliable</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════════ STATS ════════ -->
+<div class="messmate-index-stats-strip">
+  <div class="messmate-index-stat-item">
+    <div class="messmate-index-stat-num" th:text="${totalOwners}">0</div>
+    <div class="messmate-index-stat-lbl">Mess Owners</div>
+  </div>
+  <div class="messmate-index-stat-item">
+    <div class="messmate-index-stat-num" th:text="${totalCustomers}">0</div>
+    <div class="messmate-index-stat-lbl">Customers Managed</div>
+  </div>
+  <div class="messmate-index-stat-item">
+    <div class="messmate-index-stat-num" th:text="${totalBillsGenerated}">0</div>
+    <div class="messmate-index-stat-lbl">Bills Generated</div>
+  </div>
+  <div class="messmate-index-stat-item">
+    <div class="messmate-index-stat-num">99%</div>
+    <div class="messmate-index-stat-lbl">Accuracy</div>
+  </div>
+</div>
+
+<!-- ════════ HOW IT WORKS ════════ -->
+<section class="messmate-index-section messmate-index-how-section">
+  <div class="messmate-index-section-inner messmate-index-section-center">
+    <div class="messmate-index-section-eyebrow">How It Works</div>
+    <h2 class="messmate-index-section-title">3 Simple Steps to Get Started</h2>
+    <p class="messmate-index-section-sub">
+      Get started with MessMate in just a few steps —
+      register, add customers, and manage your mess effortlessly.
+    </p>
+    <div class="messmate-index-how-grid">
+      <div class="messmate-index-how-card">
+        <div class="messmate-index-how-num">01</div>
+        <div class="messmate-index-how-icon">🏪</div>
+        <h3>Owner Register</h3>
+        <p>Create your mess owner account, configure mess details, set meal prices and QR payments, and start managing your customers effortlessly.</p>
+      </div>
+      <div class="messmate-index-how-card">
+        <div class="messmate-index-how-num">02</div>
+        <div class="messmate-index-how-icon">👥</div>
+        <h3>Customers Add</h3>
+        <p>Register customers, assign meal preferences, tiffin timings, and mess details, while tracking everything seamlessly from a single dashboard.</p>
+      </div>
+      <div class="messmate-index-how-card">
+        <div class="messmate-index-how-num">03</div>
+        <div class="messmate-index-how-icon">📊</div>
+        <h3>Auto Billing &amp; Reports</h3>
+        <p>Track attendance effortlessly, generate bills automatically, and mark customer payments with a single click at month-end.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ FEATURES ════════ -->
+<section class="messmate-index-section messmate-index-features-section">
+  <div class="messmate-index-section-inner messmate-index-section-center">
+    <div class="messmate-index-section-eyebrow">Features</div>
+    <h2 class="messmate-index-section-title">Manage Everything in One Place</h2>
+    <p class="messmate-index-section-sub">
+     From mess owners to customers, MessMate provides all the features you need in one platform.
+    </p>
+    <div class="messmate-index-feat-grid">
+      <div class="messmate-index-feat-card">
+        <div class="messmate-index-feat-icon">📅</div>
+        <h3>Day-wise Attendance</h3>
+        <p>Track lunch and dinner attendance separately, select half or full tiffin options, and automatically load previous attendance records for convenience.</p>
+      </div>
+      <div class="messmate-index-feat-card">
+        <div class="messmate-index-feat-icon">💰</div>
+        <h3>Auto Bill Calculation</h3>
+        <p>Billing is automatically calculated based on attendance and directly linked to your mess pricing structure.</p>
+      </div>
+      <div class="messmate-index-feat-card">
+        <div class="messmate-index-feat-icon">📱</div>
+        <h3>WhatsApp Bill Send</h3>
+        <p>Share customer bills instantly via WhatsApp with a single click, complete with an integrated payment link for quick and easy payments.</p>
+      </div>
+      <div class="messmate-index-feat-card">
+        <div class="messmate-index-feat-icon">💳</div>
+        <h3>Online &amp; Cash Payment</h3>
+        <p>Owners can record online or cash payments, and the updates are instantly reflected in the customer's payment history.</p>
+      </div>
+      <div class="messmate-index-feat-card">
+        <div class="messmate-index-feat-icon">📊</div>
+        <h3>Monthly Status Report</h3>
+        <p>Track monthly attendance, billing, and payment status in one place — accessible to both owners and customers.</p>
+      </div>
+      <div class="messmate-index-feat-card">
+        <div class="messmate-index-feat-icon">📄</div>
+        <h3>PDF Bill Download</h3>
+        <p>Generate and download monthly bills as PDF files, complete with customer details, mess information, attendance records, and the total amount due.</p>
+      </div>
+      <div class="messmate-index-feat-card">
+        <div class="messmate-index-feat-icon">🔐</div>
+        <h3>Secure Login</h3>
+        <p>Secure role-based login for owners and customers, powered by session-based authentication and BCrypt password security.</p>
+      </div>
+      <div class="messmate-index-feat-card">
+        <div class="messmate-index-feat-icon">📷</div>
+        <h3>QR Code Payment</h3>
+        <p>Create a dedicated mess QR code and enable customers to pay directly by scanning it, ensuring fast, secure, and hassle-free transactions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ PORTAL CARDS ════════ -->
+<section class="messmate-index-section messmate-index-portal-section">
+  <div class="messmate-index-section-inner messmate-index-section-center">
+    <div class="messmate-index-section-eyebrow">Login</div>
+    <h2 class="messmate-index-section-title">Choose Your Portal</h2>
+    <p class="messmate-index-section-sub">
+      Dedicated dashboards for owners and customers — log in based on your role for a personalized experience.
+    </p>
+    <div class="messmate-index-portal-grid">
+
+      <a href="/owner/login" class="messmate-index-portal-card messmate-index-pc-owner">
+        <span class="messmate-index-portal-emoji">🏪</span>
+        <h3>Owner Portal</h3>
+        <p>Manage your mess operations, mark attendance, and generate bills effortlessly.</p>
+        <ul class="messmate-index-portal-features">
+          <li>Attendance management</li>
+          <li>Auto bill calculation</li>
+          <li>Payment tracking</li>
+          <li>Monthly status reports</li>
+        </ul>
+        <span class="messmate-index-portal-arrow">Owner Login →</span>
+      </a>
+
+      <a href="/customer/login" class="messmate-index-portal-card messmate-index-pc-customer">
+        <span class="messmate-index-portal-emoji">👤</span>
+        <h3>Customer Portal</h3>
+        <p>Monitor your attendance, review monthly bills, and keep track of your payment history with ease.</p>
+        <ul class="messmate-index-portal-features">
+          <li>My attendance view</li>
+          <li>Monthly bill details</li>
+          <li>Payment history</li>
+          <li>Mess details update</li>
+        </ul>
+        <span class="messmate-index-portal-arrow">Customer Login →</span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════ CTA ════════ -->
+<div class="messmate-index-cta-section">
+  <h2>Get Started Now — Completely Free!</h2>
+  <p>Register your mess and simplify operations with smart management solutions powered by MessMate.</p>
+  <a href="/home" class="messmate-index-cta-btn">🚀 Create Account Now</a>
+</div>
+
+<!-- ════════ FOOTER ════════ -->
+<footer class="messmate-index-footer">
+  <div class="messmate-index-footer-inner">
+    <div class="messmate-index-footer-top">
+
+      <div class="messmate-index-footer-brand">
+        <a href="/" class="messmate-index-footer-brand-logo">
+          <img
+            src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg"
+            alt="MessMate Logo">
+          <div class="messmate-index-footer-logo-text">Mess<span>Mate</span></div>
+        </a>
+        <p>India's Smart Mess Management System — a complete solution for owners and customers. Manage attendance, billing, payments, and customer records seamlessly from a single platform.</p>
+      </div>
+
+      <div class="messmate-index-footer-col">
+        <h4>Owner</h4>
+        <a href="/owner/login">Login</a>
+        <a href="/home">Register</a>
+        <a href="/owner/attendance">Attendance</a>
+        <a href="/owner/payments">Payments</a>
+        <a href="/owner/monthly-status">Monthly Status</a>
+      </div>
+
+      <div class="messmate-index-footer-col">
+        <h4>Customer</h4>
+        <a href="/customer/login">Login</a>
+        <a href="/customer/my-attendance">Attendance</a>
+        <a href="/customer/payment-history">Payments</a>
+        <a href="/customer/monthly-status">Monthly Status</a>
+        <a href="/customer/my-mess">Mess Details</a>
+      </div>
+
+      <div class="messmate-index-footer-col">
+        <h4>Info</h4>
+        <a href="#">About MessMate</a>
+        <a href="#">Features</a>
+        <a href="#">How It Works</a>
+        <a href="#">Contact Us</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+
+    </div>
+    <hr class="messmate-index-footer-divider">
+    <div class="messmate-index-footer-bottom">
+      <span>© 2026 <span class="messmate-index-hl">MessMate</span>. All rights reserved.</span>
+      <span>Made with ❤️ for <span class="messmate-index-hl">Indian Mess Owners</span></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+function toggleMenu() {
+  document.getElementById('mobileNav').classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+  var nav = document.getElementById('mobileNav');
+  var btn = document.querySelector('.messmate-index-hamburger');
+  if (nav && btn && !nav.contains(e.target) && !btn.contains(e.target)) {
+    nav.classList.remove('open');
+  }
+});
+</script>
+
+</body>
+</html>

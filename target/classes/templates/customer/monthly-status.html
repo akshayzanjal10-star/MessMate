@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly Status - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id=customer-monthly-status-page>
+<div class="customer-monthly-status-sidebar">
+  <div class="customer-monthly-status-logo-section">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h2>MessMate</h2>
+    <p th:text="${customerName}">Customer</p>
+  </div>
+  <a href="/customer/dashboard">🏠 Dashboard</a>
+  <a href="/customer/my-mess">🏢 My Mess Details</a>
+  <a href="/customer/my-attendance">📊 Attendance</a>
+  <a href="/customer/payment-history">📋 Payment History</a>
+  <a href="/customer/monthly-status" class="active">📅 Monthly Status</a>
+  <a href="/customer/leave">🚪 Leave Mess</a>
+  <a href="/logout" class="logout">⬅️ Logout</a>
+</div>
+
+<div class="customer-monthly-status-main">
+  <div class="customer-monthly-status-page-header">
+    <h1>📅 My Monthly Status</h1>
+    <a href="/customer/dashboard" class="back-btn">← Dashboard</a>
+  </div>
+
+  <div class="customer-monthly-status-summary-grid">
+    <div class="customer-monthly-status-s-card blue">
+      <h4>Total Months</h4>
+      <div class="num" th:text="${totalMonths}">0</div>
+    </div>
+    <div class="customer-monthly-status-s-card green">
+      <h4>Total Paid</h4>
+      <div class="num">₹<span th:text="${#numbers.formatDecimal(totalPaidAmount,1,0)}">0</span></div>
+    </div>
+    <div class="customer-monthly-status-s-card red">
+      <h4>Pending (This Month)</h4>
+      <div class="num">₹<span th:text="${#numbers.formatDecimal(totalPendingAmount,1,0)}">0</span></div>
+    </div>
+  </div>
+
+  <div class="customer-monthly-status-glass-table">
+    <div class="customer-monthly-status-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sr.</th><th>Month</th><th>Lunch</th><th>Dinner</th>
+            <th>Total Days</th><th>Bill Amount</th><th>Payment Mode</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(statusRows)}">
+            <td colspan="8" class="no-data">📭 No records found — Mark attendance first</td>
+          </tr>
+          <tr th:each="row, stat : ${statusRows}">
+            <td th:text="${stat.count}"></td>
+            <td class="month-cell" th:text="${row.monthName}"></td>
+            <td th:text="${row.totalLunch}"></td>
+            <td th:text="${row.totalDinner}"></td>
+            <td class="att-cell" th:text="${row.totalAttendance}"></td>
+            <td class="amount-cell">₹<span th:text="${#numbers.formatDecimal(row.totalAmount,1,0)}"></span></td>
+            <td>
+              <span th:if="${row.paymentMode == 'ONLINE'}" class="badge badge-online">🟢 ONLINE</span>
+              <span th:if="${row.paymentMode == 'CASH'}"   class="badge badge-cash">💵 CASH</span>
+              <span th:if="${row.paymentMode == null}"     class="badge badge-pending">—</span>
+            </td>
+            <td>
+              <span th:if="${row.paymentStatus == 'PAID'}"     class="badge badge-paid">✅ PAID</span>
+              <span th:if="${row.paymentStatus == 'PENDING'}"  class="badge badge-pending">⏳ PENDING</span>
+              <span th:if="${row.paymentStatus == 'UNPAID'}"   class="badge badge-unpaid">❌ UNPAID</span>
+              <span th:if="${row.paymentStatus == 'NOT_SENT'}" class="badge badge-notsent">—</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>

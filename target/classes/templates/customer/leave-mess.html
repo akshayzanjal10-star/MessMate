@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leave Mess - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id=leave-mess-page>
+<div class="leave-mess-sidebar">
+  <div class="leave-mess-logo-section">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h2>MessMate</h2>
+    <p th:text="${customerName}">Customer</p>
+  </div>
+  <a href="/customer/dashboard">🏠 Dashboard</a>
+  <a href="/customer/my-mess">🏢 My Mess Details</a>
+  <a href="/customer/my-attendance">📊 Attendance</a>
+  <a href="/customer/payment-history">📋 Payment History</a>
+  <a href="/customer/monthly-status">📅 Monthly Status</a>
+  <a href="/customer/leave" class="active">🚪 Leave Mess</a>
+  <a href="/logout" class="logout">⬅️ Logout</a>
+</div>
+
+<div class="leave-mess-main">
+  <div class="leave-mess-page-header">
+    <h1>🚪 Leave Mess</h1>
+    <p>Submit a request to leave your current mess</p>
+  </div>
+
+  <div class="leave-mess-glass-card">
+    <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+    <div th:if="${error}" class="alert alert-danger">⚠️ <span th:text="${error}"></span></div>
+
+    <!-- Already has pending request -->
+    <div th:if="${existingRequest != null}">
+      <div class="leave-mess-status-card pending">
+        <div class="leave-mess-status-icon">⏳</div>
+        <div class="leave-mess-status-info">
+          <h3>Leave Request Status: <span th:text="${existingRequest.status}">PENDING</span></h3>
+          <p>Submitted on: <span th:text="${existingRequest.requestDate}"></span></p>
+          <p>Mess: <span th:text="${existingRequest.messName}"></span></p>
+        </div>
+      </div>
+      <div th:if="${existingRequest.status == 'PENDING'}" class="alert alert-warning">
+        ⏳ Your leave request is under review. The owner will accept or reject it shortly.
+      </div>
+      <div th:if="${existingRequest.status == 'ACCEPTED'}" class="alert alert-success">
+        ✅ Your leave request has been accepted! Your final bill has been generated.
+      </div>
+      <div th:if="${existingRequest.status == 'REJECTED'}" class="alert alert-danger">
+        ❌ Your leave request was rejected. Please contact the mess owner.
+      </div>
+      <div th:if="${existingRequest.status == 'COMPLETED'}" class="alert alert-success">
+        ✅ Your leave has been finalized. You have been removed from this mess. Thank you for being with us!
+      </div>
+    </div>
+
+    <!-- New Leave Form (show only if no pending/accepted request) -->
+    <div th:if="${existingRequest == null}">
+      <div class="leave-mess-warning-box">
+        <p>⚠️ <strong>Important:</strong> Once you submit a leave request, the owner will review it.<br>
+        If accepted, your <strong>final bill will be generated</strong> and sent to you via WhatsApp.<br>
+        Please make sure to clear all dues before leaving.</p>
+      </div>
+
+      <form th:action="@{/customer/leave/submit}" method="post">
+        <div class="leave-mess-form-group">
+          <label>Reason for Leaving</label>
+          <textarea name="reason" placeholder="Please describe your reason for leaving the mess..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-danger">🚪 Submit Leave Request</button>
+      </form>
+    </div>
+
+    <a href="/customer/dashboard" class="btn-secondary">← Back to Dashboard</a>
+  </div>
+</div>
+</body>
+</html>

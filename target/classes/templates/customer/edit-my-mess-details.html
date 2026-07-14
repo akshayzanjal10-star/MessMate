@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit My Mess Details - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="edit-my-mess-details-page">
+<div class="edit-my-mess-details-container">
+  <a href="/customer/my-mess" class="back-btn">← Back to My Mess Details</a>
+
+  <div class="edit-my-mess-details-form-card">
+    <h2>✏️ Edit My Mess Details</h2>
+    <p class="sub">Update your personal & membership information</p>
+
+    <form th:action="@{/customer/my-mess/update}" method="post" th:object="${customer}">
+      <input type="hidden" th:field="*{id}">
+
+      <div class="edit-my-mess-details-form-group">
+        <label>Full Name</label>
+        <input type="text" th:field="*{fullName}" readonly>
+        <p class="hint">Your name is locked to keep your attendance & billing history linked correctly.</p>
+      </div>
+      <div class="edit-my-mess-details-form-group">
+        <label>Email</label>
+        <input type="email" th:field="*{email}" placeholder="your@email.com" required>
+      </div>
+      <div class="edit-my-mess-details-form-group">
+        <label>Phone Number</label>
+        <input type="text" th:field="*{phone}" placeholder="+91 98765 43210" required>
+      </div>
+      <div class="edit-my-mess-details-form-group">
+        <label>Address</label>
+        <textarea th:field="*{address}" placeholder="Your full address"></textarea>
+      </div>
+      <div class="edit-my-mess-details-form-group">
+        <label>Mess Name</label>
+        <input type="text" th:field="*{messName}" readonly>
+      </div>
+      <div class="edit-my-mess-details-form-group">
+        <label>Food Type</label>
+        <select th:field="*{foodType}">
+          <option value="">Select food type</option>
+          <option value="Veg">🥗 Veg</option>
+          <option value="Non Veg">🍗 Non Veg</option>
+          <option value="Both">🍱 Both</option>
+        </select>
+      </div>
+      <div class="edit-my-mess-details-form-group">
+        <label>Tiffin Time</label>
+        <select th:field="*{tiffinTime}">
+          <option value="">Select tiffin time</option>
+          <option value="Lunch">🌤️ Lunch</option>
+          <option value="Dinner">🌙 Dinner</option>
+          <option value="Both">🍽️ Both</option>
+        </select>
+      </div>
+      <div class="edit-my-mess-details-form-group">
+        <label>Join Date</label>
+        <input type="text" th:field="*{joinDate}" readonly>
+      </div>
+
+      <button type="submit" class="submit-btn">💾 Save Changes</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

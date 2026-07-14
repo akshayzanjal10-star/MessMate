@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment History - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="payment-history-page">
+<div class="payment-history-sidebar">
+  <div class="payment-history-logo-section">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h2>MessMate</h2>
+    <p th:text="${payments != null and not #lists.isEmpty(payments) ? payments[0].customerName : 'Customer'}">Customer</p>
+  </div>
+  <a href="/customer/dashboard">🏠 Dashboard</a>
+  <a href="/customer/my-mess">🏢 My Mess Details	</a>
+  <a href="/customer/my-attendance">📊 Attendance</a>
+  <a href="/customer/payment-history" class="active">📋 Payment History</a>
+  <a href="/customer/monthly-status">📅 Monthly Status</a>
+  <a href="/customer/leave">🚪 Leave Mess</a>
+  <a href="/logout" class="logout">⬅️ Logout</a>
+</div>
+
+<div class="payment-history-main">
+  <div class="payment-history-page-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h1>📋 Payment History</h1>
+      <p>Your complete payment records</p>
+    </div>
+    <a href="/customer/payment-history/download-pdf" style="background:linear-gradient(135deg,#6f42c1,#5a32a3);color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:700;">📥 Download PDF</a>
+  </div>
+
+  <div class="payment-history-summary-grid">
+    <div class="payment-history-s-card blue">
+      <h4>Total Payments</h4>
+      <div class="num" th:text="${#lists.size(payments)}">0</div>
+    </div>
+    <div class="payment-history-s-card green">
+      <h4>Total Paid Amount</h4>
+      <div class="num">₹<span th:text="${#numbers.formatDecimal(totalPaid,1,0)}">0</span></div>
+    </div>
+    <div class="payment-history-s-card purple">
+      <h4>Last Payment Month</h4>
+      <div class="num" style="font-size:16px;" th:text="${lastMonth != null ? lastMonth : 'N/A'}">-</div>
+    </div>
+  </div>
+
+  <div class="payment-history-glass-table">
+    <div class="payment-history-table-header">
+      <h3>💳 All Payments</h3>
+    </div>
+    <div class="payment-history-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sr.</th>
+            <th>Month</th>
+            <th>Mess Name</th>
+            <th>Amount</th>
+            <th>Mode</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(payments)}">
+            <td colspan="7" class="no-data">📭 No payment records found</td>
+          </tr>
+          <tr th:each="p, stat : ${payments}">
+            <td th:text="${stat.count}"></td>
+            <td th:text="${p.billMonth}"></td>
+            <td th:text="${p.messName}"></td>
+            <td class="amount-cell">₹<span th:text="${#numbers.formatDecimal(p.amount,1,0)}"></span></td>
+            <td>
+              <span th:if="${p.paymentMode == 'ONLINE'}" class="badge badge-online">🟢 ONLINE</span>
+              <span th:if="${p.paymentMode == 'CASH'}"   class="badge badge-cash">💵 CASH</span>
+            </td>
+            <td>
+              <span th:if="${p.paymentStatus == 'PAID'}"    class="badge badge-paid">✅ PAID</span>
+              <span th:if="${p.paymentStatus == 'CASH'}"    class="badge badge-cash">💵 CASH</span>
+              <span th:if="${p.paymentStatus == 'PENDING'}" class="badge" style="background:rgba(220,53,69,0.2);color:#ff6b7a;">⏳ PENDING</span>
+            </td>
+            <td th:text="${#temporals.format(p.paymentDate,'dd-MM-yyyy HH:mm')}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>

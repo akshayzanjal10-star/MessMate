@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final Leave Bill - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="leave-bill-page">
+<div class="leave-bill-container">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:24px;">
+    <a href="/owner/leave-requests" class="back-btn" style="margin-bottom:0;">← Back to Leave Requests</a>
+    <a href="/logout" class="back-btn" style="margin-bottom:0;background:rgba(220,53,69,0.15);color:#ff8a8a;">⬅️ Logout</a>
+  </div>
+
+  <!-- Hidden data for WhatsApp message -->
+  <span id="hPhone"   th:text="${leaveRequest.phone}"       style="display:none;"></span>
+  <span id="hName"    th:text="${leaveRequest.customerName}" style="display:none;"></span>
+  <span id="hMess"    th:text="${leaveRequest.messName}"    style="display:none;"></span>
+  <span id="hAmount"  th:text="${totalAmount}"              style="display:none;"></span>
+  <span id="hAtt"     th:text="${totalAttendance}"          style="display:none;"></span>
+  <span id="hUpi"     th:text="${upiId}"                    style="display:none;"></span>
+  <span id="hId"      th:text="${leaveRequest.id}"          style="display:none;"></span>
+  <span id="hBillMonth" th:text="${billMonth}"              style="display:none;"></span>
+
+  <div class="leave-bill-card">
+    <div class="leave-bill-header">
+      <div class="leave-bill-logo">🍽️</div>
+      <h1>MESSMATE — FINAL BILL</h1>
+      <p>Leave Settlement Bill</p>
+    </div>
+    <div class="leave-bill-body">
+      <div class="leave-bill-info-grid">
+        <span class="info-label">👤 Customer Name</span>
+        <span class="info-value" th:text="${leaveRequest.customerName}"></span>
+        <span class="info-label">🏠 Mess Name</span>
+        <span class="info-value" th:text="${leaveRequest.messName}"></span>
+        <span class="info-label">📞 Phone</span>
+        <span class="info-value" th:text="${leaveRequest.phone}"></span>
+        <span class="info-label">📅 Leave Date</span>
+        <span class="info-value" th:text="${leaveRequest.actionDate}"></span>
+        <span class="info-label">🍱 Total Lunch</span>
+        <span class="info-value" th:text="${totalLunch}"></span>
+        <span class="info-label">🌙 Total Dinner</span>
+        <span class="info-value" th:text="${totalDinner}"></span>
+        <span class="info-label">📊 Total Attendance</span>
+        <span class="info-value" th:text="${totalAttendance}"></span>
+      </div>
+
+      <div class="total-box">
+        <p>Final Amount Due</p>
+        <div class="amount">₹ <span th:text="${#numbers.formatDecimal(totalAmount,1,0)}"></span></div>
+      </div>
+
+      <div th:if="${duesCleared}" style="background:rgba(40,167,69,0.12);border:1px solid rgba(40,167,69,0.3);border-radius:12px;padding:14px 18px;margin-bottom:14px;color:#4dcc70;font-size:13px;font-weight:600;">
+        ✅ All dues cleared. You can now finalize this leave and remove the customer from the mess.
+      </div>
+      <div th:unless="${duesCleared}" style="background:rgba(220,53,69,0.12);border:1px solid rgba(220,53,69,0.3);border-radius:12px;padding:14px 18px;margin-bottom:14px;color:#ff6b7a;font-size:13px;font-weight:600;">
+        ⚠️ This customer still has a pending bill for the current month. Use <strong>Send WhatsApp</strong> below to send the bill and collect payment — the leave can only be finalized once dues are cleared.
+      </div>
+
+      <div class="leave-bill-btn-grid">
+        <a th:href="@{'/owner/leave-requests/download-pdf/' + ${leaveRequest.id}}" class="btn btn-pdf">📥 Download PDF</a>
+        <a href="#" class="btn btn-pdf" style="background:linear-gradient(135deg,#4f91cd,#3a7bd5);"
+           onclick="sendWhatsApp(); return false;">📲 Send WhatsApp</a>
+        <form th:if="${leaveRequest.status == 'ACCEPTED'}" th:action="@{'/owner/leave-requests/finalize/' + ${leaveRequest.id}}" method="post" style="grid-column:span 2;">
+          <button type="submit" class="btn" style="width:100%;background:linear-gradient(135deg,#dc3545,#c82333);color:#fff;"
+                  th:disabled="${!duesCleared}"
+                  onclick="return confirm('Finalize leave and remove this customer from the mess? This cannot be undone.');">
+            ✅ Finalize Leave &amp; Remove Customer
+          </button>
+        </form>
+        <a href="/owner/leave-requests" class="btn btn-back">← Back to Leave Requests</a>
+      </div>
+    </div>
+    <div class="bill-footer">Powered by MessMate — Mess Management System</div>
+  </div>
+</div>
+
+<script>
+async function sendWhatsApp() {
+  var phone  = document.getElementById('hPhone').textContent.trim();
+  var name   = document.getElementById('hName').textContent.trim();
+  var mess   = document.getElementById('hMess').textContent.trim();
+  var amount = Math.round(parseFloat(document.getElementById('hAmount').textContent.trim()));
+  var att    = document.getElementById('hAtt').textContent.trim();
+  var upiId  = document.getElementById('hUpi').textContent.trim();
+  var billMonth = document.getElementById('hBillMonth').textContent.trim();
+  var today  = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+
+  if (!phone || phone.length < 10) { alert('Phone number not found!'); return; }
+
+  // Mark this as the customer's official sent bill so it shows correctly
+  // (Pending/Unpaid, not "—") everywhere else in the app, and so the owner
+  // is properly tracking dues before finalizing this leave.
+  try {
+    const params = new URLSearchParams();
+    params.append('customerName', name);
+    params.append('messName', mess);
+    params.append('totalAmount', amount);
+    params.append('billMonth', billMonth);
+    await fetch('/owner/payments/send-bill', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString()
+    });
+  } catch (e) {
+    console.error('Could not mark bill as sent:', e);
+  }
+
+  var upiLink = upiId
+    ? 'upi://pay?pa=' + upiId + '&pn=MessMate&am=' + amount + '&cu=INR&tn=FinalMessBill'
+    : '' + window.location.origin + '/customer/payment';
+
+  var msg = '╔══════════════════════════════╗\n'
+    + '       🍽️ *MESSMATE FINAL BILL* 🍽️\n'
+    + '╚══════════════════════════════╝\n\n'
+    + '*Dear ' + name + ',*\n\n'
+    + 'Your leave request has been *accepted*. Here are your final settlement details:\n\n'
+    + '━━━━━━━━━━━━━━━━━━━━━━━━\n'
+    + '👤 *Name:* ' + name + '\n'
+    + '🏠 *Mess:* ' + mess + '\n'
+    + '📅 *Date:* ' + today + '\n'
+    + '📊 *Total Days:* ' + att + '\n'
+    + '━━━━━━━━━━━━━━━━━━━━━━━━\n\n'
+    + '💰 *FINAL AMOUNT: ₹' + amount + '*\n\n'
+    + '━━━━━━━━━━━━━━━━━━━━━━━━\n'
+    + '📲 *Pay Now (UPI):*\n' + upiLink + '\n\n'
+    + '🌐 *Online Portal:*\n' + window.location.origin + '/customer/payment\n'
+    + '━━━━━━━━━━━━━━━━━━━━━━━━\n\n'
+    + '🙏 *Thank you for being with us!*\n'
+    + '_We hope to see you again._\n\n'
+    + '_Powered by MessMate_ 🍽️';
+
+  window.open('https://wa.me/91' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+  window.location.reload();
+}
+</script>
+</body>
+</html>

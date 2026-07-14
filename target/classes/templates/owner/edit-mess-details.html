@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit Mess Details - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="edit-mess-detail-page">
+<div class="edit-mess-detail-container">
+  <a href="/owner/mess-owner-details" class="back-btn">← Back to Mess Details</a>
+
+  <div class="form-card">
+    <h2>🏢 Edit Mess Details</h2>
+    <p class="sub">Update your mess profile, menu, and pricing</p>
+
+    <div th:if="${success}" class="success">✅ <span th:text="${success}"></span></div>
+
+    <form th:action="@{/owner/mess/update}" method="post" th:object="${messDetails}">
+      <input type="hidden" th:field="*{id}">
+
+      <div class="field-grid">
+        <div class="field">
+          <label>Mess Name</label>
+          <input type="text" th:field="*{messName}" placeholder="e.g. Shree Mess" required>
+        </div>
+        <div class="field">
+          <label>Owner Name</label>
+          <input type="text" th:field="*{ownerName}" placeholder="Full name" required>
+        </div>
+        <div class="field">
+          <label>Owner Email</label>
+          <input type="email" th:field="*{email}" placeholder="owner@email.com" required>
+        </div>
+        <div class="field">
+          <label>Phone Number</label>
+          <input type="text" th:field="*{phone}" placeholder="+91 98765 43210" required>
+        </div>
+        <div class="field full">
+          <label>Address</label>
+          <textarea th:field="*{address}" placeholder="Full mess address…"></textarea>
+        </div>
+        <div class="field">
+          <label>Food Type</label>
+          <select th:field="*{foodType}">
+            <option value="">Select food type</option>
+            <option value="Veg">Veg</option>
+            <option value="Non-Veg">Non-Veg</option>
+            <option value="Both">Both</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-divider">Tiffin Plans</div>
+      <div class="plan-grid">
+        <div class="plan-card">
+          <h3>🍱 Half Tiffin</h3>
+          <div class="field">
+            <label>Menu Items</label>
+            <textarea th:field="*{halfMenu}" placeholder="Dal, Roti, Sabzi, Rice…"></textarea>
+          </div>
+          <div class="price-row">
+            <div class="field">
+              <label>Per Day Price</label>
+              <input type="number" th:field="*{halfDayPrice}" placeholder="₹ 0">
+            </div>
+            <div class="field">
+              <label>Monthly Price</label>
+              <input type="number" th:field="*{halfPrice}" placeholder="₹ 0">
+            </div>
+          </div>
+        </div>
+        <div class="plan-card">
+          <h3>🍛 Full Tiffin</h3>
+          <div class="field">
+            <label>Menu Items</label>
+            <textarea th:field="*{fullMenu}" placeholder="Dal, Roti, Sabzi, Rice, Dessert…"></textarea>
+          </div>
+          <div class="price-row">
+            <div class="field">
+              <label>Per Day Price</label>
+              <input type="number" th:field="*{fullDayPrice}" placeholder="₹ 0">
+            </div>
+            <div class="field">
+              <label>Monthly Price</label>
+              <input type="number" th:field="*{totalPrice}" placeholder="₹ 0">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn">💾 Update Mess Details</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

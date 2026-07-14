@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Attendance</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+
+</head>
+<body id="attendance-page">
+<div class="attendance-container" id="attendance-container">
+
+    <div class="attendance-heading" id="attendance-heading">
+        <h2>📋 Customer Attendance</h2>
+        <a href="/owner/dashboard">← Dashboard</a>
+    </div>
+
+    <!-- ✅ Success message —  -->
+    <div th:if="${param.success}" class="success-msg"  id="success-message">
+        ✅ Attendance Successfully Saved!
+    </div>
+
+    <!-- Spinner while loading saved attendance -->
+    <div class="spinner" id="loadingSpinner">⏳ Loading saved attendance...</div>
+
+    <form id="attendanceForm" class="attendance-form" th:action="@{/owner/attendance/save}" method="post">
+
+        <!-- Submit buttons -->
+        <div class="top-actions">
+        <div class="submit-area" id="attendance-submit-area">
+            <button type="button" class="submit-btn attendance-submit-btn" onclick="doSubmit()">
+                💾 Submit Attendance
+            </button>
+            <button type="button" class="view-attend-btn attendance-view-btn"
+                    onclick="goViewAttendance()">
+                👁️ View Attendance
+            </button>
+        </div>
+        </div>
+        <!-- Info Row -->
+        <div class="info-box" id="attendance-info-box">
+
+            <div class="box info-card">
+                <h4>Customer Name</h4>
+                <select name="customerName" id="customerName" class="attendance-select"
+                        onchange="onCustomerChange(this.value)" required>
+                    <option value="">-- Select Customer --</option>
+                    <th:block th:each="c : ${customers}">
+                        <option th:value="${c.fullName}"
+                                th:text="${c.fullName}"></option>
+                    </th:block>
+                </select>
+            </div>
+
+            <div class="attendance-box">
+                <h4>Mess Name</h4>
+                <input type="text" id="messName" name="messName" class="attendance-input"
+                       th:value="${messName}" readonly>
+            </div>
+
+            <div class="attendance-box">
+                <h4>Current Month</h4>
+                <input type="text" name="monthName" id="monthName" class="attendance-input"
+                       th:value="${attendance.monthName}" readonly>
+            </div>
+
+            <div class="attendance-box">
+                <h4>Current Date</h4>
+                <input type="text" name="attendanceDate"	
+                       th:value="${attendance.attendanceDate}" readonly>
+            </div>
+
+        </div>
+
+        <!-- Day Cards -->
+        <div class="days-container" id="daysContainer"></div>
+
+        <!-- Thymeleaf → JS variables -->
+        <script th:inline="javascript">
+            var totalDays   = /*[[${totalDays}]]*/ 31;
+            var currentMonth = /*[[${attendance.monthName}]]*/ "JUNE";
+        </script>
+
+       
+
+    </form>
+</div>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay" onclick="cancelPopup()"></div>
+
+<!-- Popup -->
+<div class="attendance-popup" id="attendance-popup">
+    <h3 class="attendance-popup-title">🍱 Select Tiffin Type</h3>
+    <p class="attendance-popup-day-info" id="popupInfo">Day 01 — Lunch</p>
+    <div class="radio-row"  id="attendance-radio-row">
+        <label>
+            <input type="radio" name="popupTiffin" id="radioHalf" value="Half">
+            Half Tiffin
+        </label>
+        <label>
+            <input type="radio" name="popupTiffin" id="radioFull" value="Full" checked>
+            Full Tiffin
+        </label>
+    </div>
+    <button class="btn-save attendance-popup-save-btn"   type="button" onclick="confirmTiffin()">Save</button>
+    <button class="btn-cancel attendance-popup-cancel-btn" type="button" onclick="cancelPopup()">Cancel</button>
+</div>
+
+<script>
+// ── State ──
+var _day      = null;
+var _meal     = null;
+var _checkbox = null;
+
+// ── Build day cards ──
+function buildDays() {
+    var container = document.getElementById("daysContainer");
+    var html = "";
+    for (var d = 1; d <= totalDays; d++) {
+        var dd = String(d).padStart(2, "0");
+        html += '<div class="day-card attendance-day-card" id="card-' + d + '">';
+        html +=   '<div class="day-hdr day-header">' + dd + '</div>';
+        html +=   '<div class="day-body attendance-day-body">';
+
+        html +=     '<label>';
+        html +=       '<input type="checkbox" name="lunch[' + d + ']" id="lunch-' + d + '" ';
+        html +=       'data-day="' + d + '" data-meal="Lunch" value="Present" onchange="onCheck(this)">';
+        html +=       ' Lunch <span class="tiffin-tag" id="lunchTag-' + d + '" style="display:none;"></span>';
+        html +=     '</label>';
+
+        html +=     '<label>';
+        html +=       '<input type="checkbox" name="dinner[' + d + ']" id="dinner-' + d + '" ';
+        html +=       'data-day="' + d + '" data-meal="Dinner" value="Present" onchange="onCheck(this)">';
+        html +=       ' Dinner <span class="tiffin-tag" id="dinnerTag-' + d + '" style="display:none;"></span>';
+        html +=     '</label>';
+
+        html +=     '<input type="hidden" name="lunchTiffin['  + d + ']" id="lunchTiffin-'  + d + '" value="">';
+        html +=     '<input type="hidden" name="dinnerTiffin[' + d + ']" id="dinnerTiffin-' + d + '" value="">';
+
+        html +=   '</div></div>';
+    }
+    container.innerHTML = html;
+}
+buildDays();
+
+// ── Customer change → load saved attendance via AJAX ──
+function onCustomerChange(customerName) {
+    // Pehle sab clear karo
+    clearAllDays();
+
+    if (!customerName) return;
+
+    var monthName = document.getElementById("monthName").value;
+
+    // Spinner show
+    document.getElementById("loadingSpinner").style.display = "block";
+
+    fetch("/owner/get-saved-attendance?customerName="
+            + encodeURIComponent(customerName)
+            + "&monthName=" + encodeURIComponent(monthName))
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            document.getElementById("loadingSpinner").style.display = "none";
+            loadSavedAttendance(data);
+        })
+        .catch(function(err) {
+            document.getElementById("loadingSpinner").style.display = "none";
+            console.error("Error loading attendance:", err);
+        });
+}
+
+// ── Clear all day cards ──
+function clearAllDays() {
+    for (var d = 1; d <= totalDays; d++) {
+        var lunchCb  = document.getElementById("lunch-"  + d);
+        var dinnerCb = document.getElementById("dinner-" + d);
+        if (lunchCb)  lunchCb.checked  = false;
+        if (dinnerCb) dinnerCb.checked = false;
+        clearTiffin(d, "Lunch");
+        clearTiffin(d, "Dinner");
+        updateCard(d);
+    }
+}
+
+// ── Load saved attendance data ──
+function loadSavedAttendance(savedList) {
+    if (!savedList || savedList.length === 0) return;
+
+    savedList.forEach(function(att) {
+        var day = att.dayNumber;
+
+        if (att.lunchAttendance === "Present") {
+            var lunchCb = document.getElementById("lunch-" + day);
+            if (lunchCb) {
+                lunchCb.checked = true;
+                var tiffinVal = att.lunchTiffin || "Full";
+                document.getElementById("lunchTiffin-" + day).value = tiffinVal;
+                var tag = document.getElementById("lunchTag-" + day);
+                tag.textContent    = tiffinVal;
+                tag.style.display  = "inline-block";
+            }
+        }
+
+        if (att.dinnerAttendance === "Present") {
+            var dinnerCb = document.getElementById("dinner-" + day);
+            if (dinnerCb) {
+                dinnerCb.checked = true;
+                var tiffinVal = att.dinnerTiffin || "Full";
+                document.getElementById("dinnerTiffin-" + day).value = tiffinVal;
+                var tag = document.getElementById("dinnerTag-" + day);
+                tag.textContent    = tiffinVal;
+                tag.style.display  = "inline-block";
+            }
+        }
+
+        updateCard(day);
+    });
+}
+
+// ── Checkbox click ──
+function onCheck(cb) {
+    var customerName = document.getElementById("customerName").value.trim();
+    if (!customerName) {
+        alert("Pehle Customer Name select karein!");
+        cb.checked = false;
+        return;
+    }
+
+    var day  = cb.getAttribute("data-day");
+    var meal = cb.getAttribute("data-meal");
+
+    if (cb.checked) {
+        _day      = day;
+        _meal     = meal;
+        _checkbox = cb;
+        var dd = String(day).padStart(2, "0");
+        document.getElementById("popupInfo").textContent = "Day " + dd + " — " + meal;
+
+        // Agar pehle se tiffin saved hai to wahi select karo
+        var existingTiffin = "";
+        if (meal === "Lunch") {
+            existingTiffin = document.getElementById("lunchTiffin-" + day).value;
+        } else {
+            existingTiffin = document.getElementById("dinnerTiffin-" + day).value;
+        }
+        if (existingTiffin === "Half") {
+            document.getElementById("radioHalf").checked = true;
+        } else {
+            document.getElementById("radioFull").checked = true;
+        }
+
+        document.getElementById("overlay").style.display = "block";
+        document.getElementById("attendance-popup").style.display   = "block";
+    } else {
+        clearTiffin(day, meal);
+        updateCard(day);
+    }
+}
+
+// ── Confirm tiffin ──
+function confirmTiffin() {
+    var selected = document.querySelector('input[name="popupTiffin"]:checked');
+    if (!selected) { alert("Tiffin type select karein!"); return; }
+
+    var tiffinVal = selected.value;
+    var savedDay  = _day;
+    var savedMeal = _meal;
+
+    if (savedMeal === "Lunch") {
+        document.getElementById("lunchTiffin-"  + savedDay).value = tiffinVal;
+        var lt = document.getElementById("lunchTag-" + savedDay);
+        lt.textContent   = tiffinVal;
+        lt.style.display = "inline-block";
+    } else {
+        document.getElementById("dinnerTiffin-" + savedDay).value = tiffinVal;
+        var dt = document.getElementById("dinnerTag-" + savedDay);
+        dt.textContent   = tiffinVal;
+        dt.style.display = "inline-block";
+    }
+
+    closePopup();
+    updateCard(savedDay);
+}
+
+// ── Cancel popup ──
+function cancelPopup() {
+    if (_checkbox) { _checkbox.checked = false; }
+    var savedDay  = _day;
+    var savedMeal = _meal;
+    closePopup();
+    if (savedDay) {
+        clearTiffin(savedDay, savedMeal);
+        updateCard(savedDay);
+    }
+}
+
+function closePopup() {
+    document.getElementById("overlay").style.display = "none";
+    document.getElementById("attendance-popup").style.display   = "none";
+    _day = null; _meal = null; _checkbox = null;
+}
+
+// ── Clear tiffin for a meal ──
+function clearTiffin(day, meal) {
+    if (meal === "Lunch") {
+        document.getElementById("lunchTiffin-"  + day).value = "";
+        var lt = document.getElementById("lunchTag-" + day);
+        if (lt) { lt.textContent = ""; lt.style.display = "none"; }
+    } else {
+        document.getElementById("dinnerTiffin-" + day).value = "";
+        var dt = document.getElementById("dinnerTag-" + day);
+        if (dt) { dt.textContent = ""; dt.style.display = "none"; }
+    }
+}
+
+// ── Update card color ──
+function updateCard(day) {
+    var lc   = document.getElementById("lunch-"  + day);
+    var dc   = document.getElementById("dinner-" + day);
+    var card = document.getElementById("card-"   + day);
+    if (!card) return;
+    if ((lc && lc.checked) || (dc && dc.checked)) {
+        card.classList.add("active");
+    } else {
+        card.classList.remove("active");
+    }
+}
+
+// ── Submit attendance ──
+function doSubmit() {
+    var customerName = document.getElementById("customerName").value.trim();
+    if (!customerName) { alert("Customer Name select karein!"); return; }
+
+    var mess = document.getElementById("messName").value.trim();
+    if (!mess) { alert("Mess Name missing hai!"); return; }
+
+    var checked = document.querySelectorAll('.day-body input[type=checkbox]:checked').length;
+    if (checked === 0) { alert("Kam se kam ek meal select karein!"); return; }
+
+    document.getElementById("attendanceForm").submit();
+}
+
+// ── View Attendance button ──
+function goViewAttendance() {
+    var customerName = document.getElementById("customerName").value.trim();
+    if (!customerName) { alert("Pehle customer select karein!"); return; }
+    window.location.href = "/owner/view-attendance?customerName="
+            + encodeURIComponent(customerName);
+}
+</script>
+</body>
+</html>

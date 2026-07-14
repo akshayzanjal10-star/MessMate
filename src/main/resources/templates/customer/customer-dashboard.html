@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Dashboard - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="customer-dashboard">
+<div id="customer-dashboard-popup" class="customer-dashboard-popup">🎉 Welcome, <span th:text="${customerName}">Customer</span>!</div>
+
+<div class="customer-dashboard-sidebar">
+  <div class="customer-dashboard-logo-section">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h2>MessMate</h2>
+    <p th:text="${customerName}">Customer</p>
+  </div>
+  <a href="/customer/dashboard" class="active">🏠 Dashboard</a>
+  <a href="/customer/my-mess">🏢 My Mess Details</a>
+  <a href="/customer/my-attendance">📊 Attendance</a>
+  <a href="/customer/payment-history">📋 Payment History</a>
+  <a href="/customer/monthly-status">📅 Monthly Status</a>
+  <a href="/customer/leave">🚪 Leave Mess</a>
+  <a href="/logout" class="logout">⬅️ Logout</a>
+</div>
+
+<div class="customer-dashboard-main">
+  <div class="customer-dashboard-header">
+    <div class="customer-dashboard-header-left">
+      <h1>Welcome, <span th:text="${customerName}">Customer</span>! 👋</h1>
+      <p>Manage your mess services, attendance, and payments.</p>
+    </div>
+    <div class="customer-dashboard-header-right">
+      <div class="date" id="currentDate"></div>
+      <div class="badge" th:text="${messName != null ? messName : 'Not Joined'}">Mess Name</div>
+    </div>
+  </div>
+
+  <!-- Mess Info Cards -->
+  <div class="customer-dashboard-cards-grid">
+    <div class="customer-dashboard-stat-card orange">
+      <div class="customer-dashboard-icon">🏠</div>
+      <h4>Mess Name</h4>
+      <div class="val" th:text="${messName != null ? messName : 'Not Joined'}">Mess</div>
+    </div>
+    <div class="customer-dashboard-stat-card blue">
+      <div class="customer-dashboard-icon">🍱</div>
+      <h4>Food Type</h4>
+      <div class="val">
+        <span th:if="${foodType == 'Both'}">🥗🍗 Veg / Non Veg</span>
+        <span th:if="${foodType == 'Veg'}">🥗 Veg</span>
+        <span th:if="${foodType == 'Non Veg'}">🍗 Non Veg</span>
+        <span th:if="${foodType == null or foodType.isEmpty()}">N/A</span>
+      </div>
+    </div>
+    <div class="customer-dashboard-stat-card purple">
+      <div class="customer-dashboard-icon">⏰</div>
+      <h4>Tiffin Time</h4>
+      <div class="val">
+        <span th:if="${tiffinTime == 'Both'}">🌤️🌙 Lunch / Dinner</span>
+        <span th:if="${tiffinTime == 'Lunch'}">🌤️ Lunch</span>
+        <span th:if="${tiffinTime == 'Dinner'}">🌙 Dinner</span>
+        <span th:if="${tiffinTime == null or tiffinTime.isEmpty()}">N/A</span>
+      </div>
+    </div>
+    <div class="customer-dashboard-stat-card green">
+      <div class="customer-dashboard-icon">📅</div>
+      <h4>Join Date</h4>
+      <div class="val"  th:text="${joinDate != null ? joinDate : 'N/A'}">Date</div>
+    </div>
+  </div>
+
+  <!-- Leave Request Status (always reflects the latest state) -->
+  <div th:if="${activeLeaveRequest != null and activeLeaveRequest.status == 'PENDING'}">
+    ⏳ Your leave request is pending owner approval. <a href="/customer/leave" >View details</a>
+  </div>
+  <div th:if="${activeLeaveRequest != null and activeLeaveRequest.status == 'ACCEPTED'}">
+    ✅ Your leave request is approved. Clear any remaining dues so the owner can finalize your leave. <a href="/customer/leave" >View details</a>
+  </div>
+
+  <!-- Pending bill reminder — only shown when a leave request is active AND a bill is genuinely pending -->
+  <div th:if="${activeLeaveRequest != null and (paymentStatus == 'PENDING' or paymentStatus == 'UNPAID')}">
+    ⚠️ Your monthly bill is pending. <a href="/customer/payment" >Pay now</a>
+  </div>
+
+  <!-- Payment Status Box - Auto shows based on status, always up to date -->
+  <!-- NOT SENT (owner hasn't issued the bill yet — must never look like Pending) -->
+  <div th:if="${paymentStatus == 'NOT_SENT'}" class="payment-status-box">
+    <div class="ps-left">
+      <div class="label" >📅 <span th:text="${currentMonth}"></span> — BILL STATUS</div>
+      <div class="amount" >—</div>
+      <div class="month">Your bill for this month hasn't been issued yet</div>
+    </div>
+    <div class="ps-right">
+      <div class="ps-badge">—</div>
+    </div>
+  </div>
+
+  <!-- PAID (mode shown, set by Owner or via QR online payment) -->
+  <div th:if="${paymentStatus == 'PAID'}" class="payment-status-box paid">
+    <div class="ps-left">
+      <div class="label">📅 <span th:text="${currentMonth}"></span> — BILL STATUS</div>
+      <div class="amount">₹<span th:text="${#numbers.formatDecimal(monthlyBill,1,0)}"></span></div>
+      <div class="month">Current month bill</div>
+    </div>
+    <div class="ps-right">
+      <div th:if="${paymentMode == 'ONLINE'}" class="ps-mode mode-online">🟢 ONLINE</div>
+      <div th:if="${paymentMode == 'CASH'}"   class="ps-mode mode-cash">💵 CASH</div>
+      <br>
+      <div class="ps-badge">✅ PAID</div>
+    </div>
+  </div>
+
+  <!-- PENDING -->
+  <div th:if="${paymentStatus == 'PENDING'}" class="payment-status-box pending">
+    <div class="ps-left">
+      <div class="label">📅 <span th:text="${currentMonth}"></span> — BILL STATUS</div>
+      <div class="amount">₹<span th:text="${#numbers.formatDecimal(monthlyBill,1,0)}"></span></div>
+      <div class="month">Current month bill — Please pay soon</div>
+    </div>
+    <div class="ps-right">
+      <div class="ps-badge">⏳ PENDING</div><br>
+      <a href="/customer/payment" class="btn-pay">💳 Pay via QR (Online)</a>
+    </div>
+  </div>
+
+  <!-- UNPAID (overdue, near end of month) -->
+  <div th:if="${paymentStatus == 'UNPAID'}" class="payment-status-box pending">
+    <div class="ps-left">
+      <div class="label">📅 <span th:text="${currentMonth}"></span> — BILL STATUS</div>
+      <div class="amount">₹<span th:text="${#numbers.formatDecimal(monthlyBill,1,0)}"></span></div>
+      <div class="month">Bill overdue — please clear it as soon as possible</div>
+    </div>
+    <div class="ps-right">
+      <div class="ps-badge">❌ UNPAID</div><br>
+      <a href="/customer/payment" class="btn-pay">💳 Pay via QR (Online)</a>
+    </div>
+  </div>
+
+  <!-- Quick Links -->
+  <div class="quick-links">
+    <a href="/customer/my-attendance" class="ql-card">
+      <span class="ql-icon">📊</span>
+      <div class="ql-text"><h3>My Attendance</h3><p>View monthly attendance</p></div>
+    </a>
+    <a href="/customer/payment-history" class="ql-card">
+      <span class="ql-icon">📋</span>
+      <div class="ql-text"><h3>Payment History</h3><p>All past payments</p></div>
+    </a>
+    <a href="/customer/monthly-status" class="ql-card">
+      <span class="ql-icon">📅</span>
+      <div class="ql-text"><h3>Monthly Status</h3><p>Detailed monthly report</p></div>
+    </a>
+    <a href="/customer/my-mess" class="ql-card">
+      <span class="ql-icon">🏢</span>
+      <div class="ql-text"><h3>My Mess Details</h3><p>View mess info</p></div>
+    </a>
+    <a href="/customer/leave" class="ql-card">
+      <span class="ql-icon">🚪</span>
+      <div class="ql-text"><h3>Leave Mess</h3><p>Submit leave request</p></div>
+    </a>
+  </div>
+</div>
+
+<script>
+document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+setTimeout(function(){
+  var p = document.getElementById('customer-dashboard-popup');
+  p.classList.add('show');
+  setTimeout(function(){ p.classList.remove('show'); }, 3000);
+}, 300);
+</script>
+</body>
+</html>

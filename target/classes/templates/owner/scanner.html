@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Scanner Setup - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="scanner-page">
+<div class="page-wrap">
+
+  <div th:if="${qrImage == null}">
+    <div class="top-bar">
+      <div class="scanner-page-logo">
+        <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+      </div>
+      <a href="/owner/dashboard" class="back-btn">← Back to Dashboard</a>
+    </div>
+
+    <div class="page-header">
+      <h1>🔍 QR Payment Setup</h1>
+      <p>Generate your UPI QR code for customer payments</p>
+    </div>
+
+    <div class="glass-card">
+      <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+      <div th:if="${error}"   class="alert alert-danger">⚠️ <span th:text="${error}"></span></div>
+
+      <form th:action="@{/owner/scanner/save}" method="post" th:object="${scanner}">
+        <div class="form-group">
+          <label>Owner Name</label>
+          <input type="text" th:field="*{ownerName}" placeholder="Enter owner name" required>
+        </div>
+        <div class="form-group">
+          <label>Mess Name</label>
+          <input type="text" th:field="*{messName}" placeholder="Enter mess name" required>
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" th:field="*{phone}" placeholder="+91 98765 43210" required>
+        </div>
+        <div class="form-group">
+          <label>UPI ID</label>
+          <input type="text" th:field="*{upiId}" placeholder="e.g. 9876543210@paytm" required>
+        </div>
+        <button type="submit" class="btn-create">🔍 Generate QR Code</button>
+      </form>
+
+      <div class="scanner-info-box">
+        📌 <strong class="scanner-how-it -work">How it works:</strong><br>
+        1. Enter your UPI ID (e.g. 9876543210@paytm)<br>
+        2. A QR code will be generated automatically<br>
+        3. Customers can scan it to pay their mess bill<br>
+        4. Payment is auto-recorded as <strong>ONLINE — PAID</strong>
+      </div>
+    </div>
+  </div>
+
+  <div th:if="${qrImage != null}" class="qr-result-wrap">
+    <div class="page-header">
+      <h1>🔍 QR Payment Setup</h1>
+    </div>
+    <div class="glass-card">
+      <div class="qr-result">
+        <h3>✅ QR Code Generated!</h3>
+        <div class="qr-img-wrap">
+          <img th:src="'data:image/png;base64,' + ${qrImage}" alt="Payment QR Code">
+        </div>
+        <p class="qr-saved">Scanner saved for: <strong th:text="${scanner.messName}"></strong></p>
+        <div class="btn-grid">
+          <a th:if="${scannerId != null}"
+             th:href="@{/owner/scanner/download/{id}(id=${scannerId})}"
+             class="btn btn-download">📥 Download QR</a>
+          <a href="/owner/dashboard" class="btn btn-done">✅ Done — Go to Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

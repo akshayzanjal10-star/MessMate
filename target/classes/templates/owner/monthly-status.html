@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly Status - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="monthly-status-page">
+<div class="monthly-status-sidebar">
+  <div class="monthly-status-logo-section">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h2>MessMate</h2>
+  </div>
+  <a href="/owner/dashboard">🏠 Dashboard</a>
+  <a href="/owner/mess-owner-details">🏢 Mess Details</a>
+  <a href="/owner/attendance">📊 Attendance</a>
+  <a href="/owner/generate-bill-section">🧾 Generate Bill</a>
+  <a href="/owner/payments">💳 Payments</a>
+  <a href="/owner/monthly-status" class="active">📅 Monthly Status</a>
+  <a href="/owner/customer-details">👥 Customers</a>
+  <a href="/owner/leave-requests">🚪 Leave Requests</a>
+  <a href="/logout" class="logout">⬅️ Logout</a>
+</div>
+
+<div class="monthly-status-main">
+  <div class="monthly-status-page-header">
+    <h1>📅 Monthly Status — <span th:text="${ownerMessName}"></span></h1>
+    <a href="/owner/dashboard" class="back-btn">← Dashboard</a>
+  </div>
+
+  <!-- Summary: 4 cards only (no Cash Months card) -->
+  <div class="monthly-status-summary-grid">
+    <div class="monthly-status-s-card blue">
+      <h4>Total Customers</h4>
+      <div class="num" th:text="${totalCustomers}">0</div>
+    </div>
+    <div class="monthly-status-s-card orange">
+      <h4>Total Records</h4>
+      <div class="num" th:text="${#lists.size(statusRows)}">0</div>
+    </div>
+    <div class="monthly-status-s-card green">
+      <h4>Paid Months</h4>
+      <div class="num" th:text="${grandTotalPaid}">0</div>
+    </div>
+    <div class="monthly-status-s-card red">
+      <h4>Pending (This Month)</h4>
+      <div class="num" th:text="${grandTotalPending}">0</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-bar">
+    <input type="text" id="searchInput" placeholder="🔍 Search customer name..." oninput="filterTable()">
+    <select id="monthFilter" onchange="filterTable()">
+      <option value="">All Months</option>
+      <option>JANUARY</option><option>FEBRUARY</option><option>MARCH</option>
+      <option>APRIL</option><option>MAY</option><option>JUNE</option>
+      <option>JULY</option><option>AUGUST</option><option>SEPTEMBER</option>
+      <option>OCTOBER</option><option>NOVEMBER</option><option>DECEMBER</option>
+    </select>
+    <select id="statusFilter" onchange="filterTable()">
+      <option value="">All Status</option>
+      <option value="PAID">Paid</option>
+      <option value="CASH">Cash</option>
+      <option value="PENDING">Pending</option>
+    </select>
+  </div>
+
+  <div class="glass-table">
+    <div class="table-wrap">
+      <table id="statusTable">
+        <thead>
+          <tr>
+            <th>Sr.</th>
+            <th>Customer Name</th>
+            <th>Month</th>
+            <th>Lunch</th>
+            <th>Dinner</th>
+            <th>Total Attendance</th>
+            <th>Bill Amount</th>
+            <th>Payment Mode</th>
+            <th>Payment Status</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr th:if="${#lists.isEmpty(statusRows)}">
+            <td colspan="9" class="no-data">📭 No Records Found — Mark attendance first</td>
+          </tr>
+          <tr th:each="row, stat : ${statusRows}">
+            <td th:text="${stat.count}"></td>
+            <td class="name-cell" th:text="${row.customerName}"></td>
+            <td class="month-cell" th:text="${row.monthName}"></td>
+            <td th:text="${row.totalLunch}"></td>
+            <td th:text="${row.totalDinner}"></td>
+            <td class="att-cell" th:text="${row.totalAttendance}"></td>
+            <td class="amount-cell">₹<span th:text="${#numbers.formatDecimal(row.totalAmount,1,0)}"></span></td>
+            <td>
+              <span th:if="${row.paymentMode == 'ONLINE'}" class="badge badge-online">🟢 ONLINE</span>
+              <span th:if="${row.paymentMode == 'CASH'}"   class="badge badge-cash">💵 CASH</span>
+              <span th:if="${row.paymentMode == null}"     class="badge badge-pending">—</span>
+            </td>
+            <td>
+              <span th:if="${row.paymentStatus == 'PAID'}"     class="badge badge-paid">✅ PAID</span>
+              <span th:if="${row.paymentStatus == 'PENDING'}"  class="badge badge-pending">⏳ PENDING</span>
+              <span th:if="${row.paymentStatus == 'UNPAID'}"   class="badge badge-unpaid">❌ UNPAID</span>
+              <span th:if="${row.paymentStatus == 'NOT_SENT'}" class="badge badge-notsent">—</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer-bar" th:if="${not #lists.isEmpty(statusRows)}">
+    <span>Mess: <strong th:text="${ownerMessName}"></strong></span>
+    <span>Records: <strong th:text="${#lists.size(statusRows)}"></strong></span>
+    <span>Grand Total: <strong>₹<span th:text="${#numbers.formatDecimal(grandTotalAmount,1,0)}"></span></strong></span>
+  </div>
+</div>
+
+<script>
+function filterTable() {
+  var search = document.getElementById('searchInput').value.toUpperCase();
+  var month  = document.getElementById('monthFilter').value.toUpperCase();
+  var status = document.getElementById('statusFilter').value.toUpperCase();
+  var rows   = document.getElementById('tableBody').getElementsByTagName('tr');
+
+  for (var i = 0; i < rows.length; i++) {
+    var cells = rows[i].getElementsByTagName('td');
+    if (cells.length < 9) continue;
+
+    var name    = cells[1].textContent.toUpperCase();
+    var mon     = cells[2].textContent.toUpperCase().trim();
+    var stat    = cells[8].textContent.toUpperCase();
+
+    var nameOk   = name.indexOf(search) > -1;
+    var monthOk  = month  === '' || mon === month;
+    var statusOk = status === '' || stat.indexOf(status) > -1;
+
+    rows[i].style.display = (nameOk && monthOk && statusOk) ? '' : 'none';
+  }
+}
+</script>
+</body>
+</html>

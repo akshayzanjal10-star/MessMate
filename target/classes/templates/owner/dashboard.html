@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner Dashboard - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="owner-dashboard">
+<div id="popup" class="popup">🎉 Welcome, <span th:text="${ownerName}">Owner</span>!</div>
+
+<div class="sidebar">
+  <div class="logo-section">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h2>MessMate</h2>
+    <p>Owner Panel</p>
+  </div>
+  <a href="/owner/dashboard" class="active">🏠 Dashboard</a>
+  <a href="/owner/mess-owner-details">🏢 Mess Details</a>
+  <a href="/owner/attendance">📊 Attendance</a>
+  <a href="/owner/generate-bill-section">🧾 Generate Bill</a>
+  <a href="/owner/payments">💳 Payments</a>
+  <a href="/owner/monthly-status">📅 Monthly Status</a>
+  <a href="/owner/customer-details">👥 Customers</a>
+  
+  <a href="/owner/leave-requests">🚪 Leave Requests
+    <span th:if="${pendingLeaves != null and pendingLeaves > 0}" class="badge-notif" th:text="${pendingLeaves}"></span>
+  </a>
+  <a href="/logout" class="logout">⬅️ Logout</a>
+</div>
+
+<div class="main">
+  <div class="header">
+    <div class="header-left">
+      <h1 th:text="${messName != null ? messName : 'Owner Dashboard'}">Mess Name</h1>
+      <p>Welcome back! Here's your mess summary.</p>
+    </div>
+    <div class="header-right">
+      <div class="date" id="currentDate"></div>
+      <div class="mess-badge">Owner Dashboard</div>
+    </div>
+  </div>
+
+  <!-- Leave Request Notification — prominent banner so the owner can't miss it -->
+  <div th:if="${pendingLeaves != null and pendingLeaves > 0}"
+       style="background:rgba(255,193,7,0.12);border:1px solid rgba(255,193,7,0.35);border-radius:14px;padding:14px 20px;margin-bottom:20px;color:#ffd54f;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+    <span>🚪 <span th:text="${pendingLeaves}">0</span> new leave request<span th:text="${pendingLeaves > 1 ? 's are' : ' is'}"></span> waiting for your approval.</span>
+    <a href="/owner/leave-requests" style="background:rgba(255,193,7,0.25);color:#ffd54f;text-decoration:none;padding:7px 16px;border-radius:10px;font-weight:700;font-size:12px;">Review Now →</a>
+  </div>
+
+  <div class="cards-grid">
+    <div class="stat-card orange" onclick="location.href='/owner/customer-details'">
+      <div class="icon">👥</div>
+      <h4>Total Customers</h4>
+      <div class="value" th:text="${totalCustomers}">0</div>
+    </div>
+    <div class="stat-card blue" onclick="location.href='/owner/attendance'">
+      <div class="icon">📊</div>
+      <h4>Total Attendance</h4>
+      <div class="value" th:text="${todayAttendance}">0</div>
+    </div>
+    <div class="stat-card purple" onclick="location.href='/owner/payments'">
+      <div class="icon">⏳</div>
+      <h4>Pending Payments</h4>
+      <div class="value" th:text="${pendingPayments}">0</div>
+    </div>
+    <div class="stat-card green" onclick="location.href='/owner/monthly-status'">
+      <div class="icon">💰</div>
+      <h4>Monthly Collection</h4>
+      <div class="value">₹<span th:text="${monthlyCollection != null ? #numbers.formatDecimal(monthlyCollection,1,0) : 0}">0</span></div>
+    </div>
+  </div>
+
+  <div class="quick-links">
+    <a href="/owner/attendance" class="ql-card">
+      <span class="ql-icon">📊</span>
+      <div class="ql-text"><h3>Attendance Report</h3><p>Mark & view attendance</p></div>
+    </a>
+    <a href="/owner/generate-bill-section" class="ql-card">
+      <span class="ql-icon">🧾</span>
+      <div class="ql-text"><h3>Generate Bill</h3><p>Create & send customer bills</p></div>
+    </a>
+    <a href="/owner/payments" class="ql-card">
+      <span class="ql-icon">💳</span>
+      <div class="ql-text"><h3>Payment Management</h3><p>Track & record payments</p></div>
+    </a>
+    <a href="/owner/monthly-status" class="ql-card">
+      <span class="ql-icon">📅</span>
+      <div class="ql-text"><h3>Monthly Status</h3><p>Detailed monthly report</p></div>
+    </a>
+    <a href="/owner/customer-details" class="ql-card">
+      <span class="ql-icon">👥</span>
+      <div class="ql-text"><h3>Customer Details</h3><p>View all customers</p></div>
+    </a>
+
+    <a href="/owner/leave-requests" class="ql-card">
+      <span class="ql-icon">🚪</span>
+      <div class="ql-text"><h3>Leave Requests</h3><p th:text="${(pendingLeaves != null and pendingLeaves > 0) ? pendingLeaves + ' pending request(s)' : 'No pending requests'}">Manage leaves</p></div>
+    </a>
+  </div>
+
+  <div class="owner-dashboard-info-box">
+    <h2 id="owner-info-box-name">🍽️ About MessMate</h2>
+    <p id="owner-info-box-paragraph">Welcome to MessMate Owner Dashboard. Manage your mess customers, track attendance, handle payments, and process leave requests all from one place. Use the sidebar or quick links above to navigate.</p>
+  </div>
+</div>
+
+<script>
+document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+window.onload = function() {
+  const popup = document.getElementById('popup');
+  const shown = localStorage.getItem('ownerPopupShown');
+  if (shown !== 'true') {
+    popup.classList.add('show');
+    localStorage.setItem('ownerPopupShown','true');
+    setTimeout(() => popup.classList.remove('show'), 3000);
+  }
+};
+</script>
+</body>
+</html>

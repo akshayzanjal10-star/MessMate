@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Login - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="customer-login-page">
+<div class="customer-login-card">
+  <div class="customer-login-logo-wrap">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h1>MessMate</h1>
+    <p>👤 Customer Login</p>
+  </div>
+
+  <div th:if="${error}" class="error-box">⚠️ <span th:text="${error}"></span></div>
+
+  <form th:action="@{/customer/login}" method="post">
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" name="email" placeholder="customer@email.com" required>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" placeholder="••••••••" required>
+    </div>
+    <button type="submit" class="btn-login">🚀 Login to My Account</button>
+  </form>
+
+  <div class="divider">— OR —</div>
+  <div class="links">
+    <a href="/customer/register">New customer? <span>Register here</span></a>
+    <a href="/">← <span>Back to Home</span></a>
+  </div>
+</div>
+</body>
+</html>

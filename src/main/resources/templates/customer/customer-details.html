@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join Mess - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="join-mess-page">
+<div class="join-mess-card">
+  <div class="join-mess-header">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h1>Join This Mess</h1>
+    <p>Fill in your details to complete the enrollment</p>
+  </div>
+
+  <div th:if="${success}" class="customer-details-alert-success">✅ <span th:text="${success}"></span></div>
+
+  <form th:action="@{/customer/details/save}" method="post" th:object="${customer}">
+    <div class="join-mess-form-group">
+      <label>Full Name</label>
+      <input type="text" th:field="*{fullName}" placeholder="Your full name" required>
+    </div>
+    <div class="join-mess-form-group">
+      <label>Email</label>
+      <input type="email" th:field="*{email}" placeholder="your@email.com" required>
+    </div>
+    <div class="join-mess-form-group">
+      <label>Phone Number</label>
+      <input type="text" th:field="*{phone}" placeholder="+91 98765 43210" required>
+    </div>
+    <div class="join-mess-form-group">
+      <label>Address</label>
+      <textarea th:field="*{address}" placeholder="Your full address"></textarea>
+    </div>
+    <div class="join-mess-form-group">
+      <label>Mess Name</label>
+      <input type="text" th:field="*{messName}" readonly>
+    </div>
+    <div class="join-mess-form-group">
+      <label>Food Type</label>
+      <select th:field="*{foodType}">
+        <option value="">Select food type</option>
+        <option value="Veg">🥗 Veg</option>
+        <option value="Non Veg">🍗 Non Veg</option>
+        <option value="Both">🍱 Both</option>
+      </select>
+    </div>
+    <div class="join-mess-form-group">
+      <label>Tiffin Time</label>
+      <select th:field="*{tiffinTime}">
+        <option value="">Select tiffin time</option>
+        <option value="Lunch">🌤️ Lunch</option>
+        <option value="Dinner">🌙 Dinner</option>
+        <option value="Both">🍽️ Both</option>
+      </select>
+    </div>
+    <div class="join-mess-form-group">
+      <label>Join Date</label>
+      <input type="text" th:field="*{joinDate}" readonly>
+    </div>
+    <button type="submit" class="btn-join">✅ Confirm &amp; Join Mess</button>
+  </form>
+  <a href="/customer/mess-list" class="back-link">← Back to Mess List</a>
+</div>
+</body>
+</html>

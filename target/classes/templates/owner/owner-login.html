@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner Login - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="owner-login-page">
+<div class="owner-login-card">
+  <div class="owner-login-logo-wrap">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h1>MessMate</h1>
+    <p>🏢 Owner Login Portal</p>
+  </div>
+
+  <div th:if="${error}" class="error-box">⚠️ <span th:text="${error}"></span></div>
+
+  <form th:action="@{/owner/login-check}" method="post">
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" name="email" placeholder="owner@email.com" required>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" placeholder="••••••••" required>
+    </div>
+    <button type="submit" class="btn-login">🚀 Login to Dashboard</button>
+  </form>
+
+  <div class="divider">— OR —</div>
+  <div class="links">
+    <a href="/owner/register">New owner? <span>Register here</span></a>
+    <a href="/">← <span>Back to Home</span></a>
+  </div>
+</div>
+</body>
+</html>

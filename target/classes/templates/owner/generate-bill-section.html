@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generate Bill - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="generate-bill-section">
+<div class="bill-sidebar">
+  <div class="bill-logo-section">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h2>MessMate</h2>
+  </div>
+  <a href="/owner/dashboard">🏠 Dashboard</a>
+  <a href="/owner/mess-owner-details">🏢 Mess Details</a>
+  <a href="/owner/attendance">📊 Attendance</a>
+  <a href="/owner/generate-bill-section" class="active">🧾 Generate Bill</a>
+  <a href="/owner/payments">💳 Payments</a>
+  <a href="/owner/monthly-status">📅 Monthly Status</a>
+  <a href="/owner/customer-details">👥 Customers</a>
+  <a href="/owner/leave-requests">🚪 Leave Requests</a>
+  <a href="/logout" class="logout">⬅️ Logout</a>
+</div>
+
+<div class="bill-main">
+  <div class="bill-page-header">
+    <h1>🧾 Generate Bill</h1>
+    <a href="/owner/dashboard" class="back-btn">← Dashboard</a>
+  </div>
+
+  <!-- Customer picker + centered Generate Bill action -->
+  <div class="bill-picker-card">
+    <div class="bill-picker-row">
+      <label for="customerSelect">Customer</label>
+      <select id="customerSelect" onchange="onCustomerChange(this.value)">
+        <option value="">-- Select Customer --</option>
+        <th:block th:each="c : ${customers}">
+          <option th:value="${c.fullName}"
+                  th:text="${c.fullName}"
+                  th:selected="${c.fullName == customerName}"></option>
+        </th:block>
+      </select>
+    </div>
+
+    <a id="generateBillBtn"
+       th:href="${customerName != null and !#strings.isEmpty(customerName)} ? @{/owner/generate-bill(customerName=${customerName})} : '#'"
+       th:classappend="${customerName == null or #strings.isEmpty(customerName)} ? ' disabled' : ''"
+       th:onclick="${customerName == null or #strings.isEmpty(customerName)} ? 'alert(''Please select a customer first!''); return false;' : null"
+       class="btn-generate">🧾 Generate Bill</a>
+
+    <div class="bill-picker-hint">Select a customer above, then click Generate Bill to create their bill from these attendance records.</div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-row">
+    <div class="s-card">
+      <h4>Total Records</h4>
+      <div class="val" th:text="${#lists.size(attendanceList)}">0</div>
+    </div>
+    <div class="s-card">
+      <h4>Total Lunch</h4>
+      <div class="val" th:text="${totalLunch}">0</div>
+    </div>
+    <div class="s-card">
+      <h4>Total Dinner</h4>
+      <div class="val" th:text="${totalDinner}">0</div>
+    </div>
+    <div class="s-card orange">
+      <h4>Total Amount</h4>
+      <div class="val">₹ <span th:text="${#numbers.formatDecimal(totalAmount,1,0)}">0</span></div>
+    </div>
+  </div>
+
+  <!-- Attendance Table (same records as View Attendance) -->
+  <div class="table-card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sr.</th>
+            <th>Customer Name</th>
+            <th>Mess Name</th>
+            <th>Month</th>
+            <th>Day</th>
+            <th>Date</th>
+            <th>Lunch</th>
+            <th>Lunch Tiffin</th>
+            <th>Dinner</th>
+            <th>Dinner Tiffin</th>
+            <th>Lunch Count</th>
+            <th>Dinner Count</th>
+            <th>Total</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(attendanceList)}">
+            <td colspan="14" class="no-data">No Attendance Records Found</td>
+          </tr>
+
+          <tr th:each="att, stat : ${attendanceList}">
+            <td class="sr" th:text="${stat.count}"></td>
+            <td class="name-cell" th:text="${att.customerName}"></td>
+            <td th:text="${att.messName}"></td>
+            <td th:text="${att.monthName}"></td>
+            <td th:text="${#numbers.formatInteger(att.dayNumber, 2)}"></td>
+            <td th:text="${att.attendanceDate}"></td>
+
+            <td>
+              <span th:class="${att.lunchAttendance == 'Present'} ? 'badge badge-present' : 'badge badge-absent'"
+                    th:text="${att.lunchAttendance}"></span>
+            </td>
+            <td>
+              <span th:if="${att.lunchAttendance == 'Present'}"
+                    th:class="${att.lunchTiffin == 'Half'} ? 'badge badge-half' : 'badge badge-full'"
+                    th:text="${att.lunchTiffin}"></span>
+              <span th:if="${att.lunchAttendance != 'Present'}" class="badge badge-na">-</span>
+            </td>
+
+            <td>
+              <span th:class="${att.dinnerAttendance == 'Present'} ? 'badge badge-present' : 'badge badge-absent'"
+                    th:text="${att.dinnerAttendance}"></span>
+            </td>
+            <td>
+              <span th:if="${att.dinnerAttendance == 'Present'}"
+                    th:class="${att.dinnerTiffin == 'Half'} ? 'badge badge-half' : 'badge badge-full'"
+                    th:text="${att.dinnerTiffin}"></span>
+              <span th:if="${att.dinnerAttendance != 'Present'}" class="badge badge-na">-</span>
+            </td>
+
+            <td th:text="${att.lunchCount}"></td>
+            <td th:text="${att.dinnerCount}"></td>
+            <td th:text="${att.totalAttendance}"></td>
+            <td class="amount-cell">₹ <span th:text="${#numbers.formatDecimal(att.amount, 1, 0)}"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer-bar" th:if="${not #lists.isEmpty(attendanceList)}">
+      <span>Total Records: <span th:text="${#lists.size(attendanceList)}"></span></span>
+      <span>Grand Total: ₹ <span th:text="${#numbers.formatDecimal(totalAmount, 1, 0)}"></span></span>
+    </div>
+  </div>
+</div>
+
+<script>
+function onCustomerChange(name) {
+  if (!name) return;
+  window.location.href = "/owner/generate-bill-section?customerName=" + encodeURIComponent(name);
+}
+</script>
+</body>
+</html>

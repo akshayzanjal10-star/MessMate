@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MessMate - Smart Mess Management</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="home-page">
+<div class="hero-section">
+  <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" class="home-logo" alt="MessMate Logo">
+  <h1 id="home-title">MessMate</h1>
+  <p class="home-tagline">🍽️ Smart Mess Management System — Simple, Powerful, Professional</p>
+
+  <div class="portal-section">
+    <a th:href="@{/owner}" class="owner-portal-card">
+      <div class="owner-icon">🏢</div>
+      <h3 class="owner-title">Owner Portal</h3>
+      <p id="owner-description">Manage customers, attendance &amp; payments</p>
+    </a>
+    <a th:href="@{/customer}" class="customer-portal-card">
+      <div class="customer-icon">👤</div>
+      <h3 id="customer-title">Customer Portal</h3>
+      <p id="customer-description">View attendance, bills &amp; payments</p>
+    </a>
+  </div>
+
+  
+</div>
+</body>
+</html>

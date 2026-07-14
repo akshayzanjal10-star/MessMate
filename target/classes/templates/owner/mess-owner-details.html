@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mess Details - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="mess-owner-details">
+<div class="sidebar">
+  <div class="logo-section">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h2>MessMate</h2>
+  </div>
+  <a href="/owner/dashboard">🏠 Dashboard</a>
+  <a href="/owner/mess-owner-details" class="active">🏢 Mess Details</a>
+  <a href="/owner/attendance">📊 Attendance</a>
+  <a href="/owner/generate-bill-section">🧾 Generate Bill</a>
+  <a href="/owner/payments">💳 Payments</a>
+  <a href="/owner/monthly-status">📅 Monthly Status</a>
+  <a href="/owner/customer-details">👥 Customers</a>
+  <a href="/owner/leave-requests">🚪 Leave Requests</a>
+  <a href="/logout" class="logout">⬅️ Logout</a>
+</div>
+<div class="main">
+  <div class="page-header">
+    <h1>🏢 Mess Owner Details</h1>
+    <a href="/owner/dashboard" class="back-btn">← Dashboard</a>
+  </div>
+  <div class="glass-table">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sr.</th><th>Mess Name</th><th>Owner Name</th><th>Email</th><th>Phone</th>
+            <th>Food Type</th><th>Half Menu</th><th> ₹ Half Day</th><th> ₹ Half Monthly</th>
+            <th>Full Menu</th><th>₹ Full Day </th><th>₹ Full Monthly </th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${mess == null}">
+            <td colspan="13" style="text-align:center;padding:30px;color:rgba(255,255,255,0.5);">
+              📭 No mess details found for your account yet.
+              <a href="/owner/mess-details" style="color:#ff8844;font-weight:700;">Click here to add your mess details</a>.
+            </td>
+          </tr>
+          <tr th:if="${mess != null}">
+            <td>1</td>
+            <td class="name-cell" th:text="${mess.messName}"></td>
+            <td th:text="${mess.ownerName}"></td>
+            <td th:text="${mess.email}"></td>
+            <td th:text="${mess.phone}"></td>
+            <td th:text="${mess.foodType}"></td>
+            <td th:text="${mess.halfMenu}"></td>
+            <td th:text="${mess.halfDayPrice}"></td>
+            <td th:text="${mess.halfPrice}"></td>
+            <td th:text="${mess.fullMenu}"></td>
+            <td th:text="${mess.fullDayPrice}"></td>
+            <td th:text="${mess.totalPrice}"></td>
+            <td>
+              <a th:href="@{/owner/mess/edit/{id}(id=${mess.id})}" class="edit-btn">✏️ Edit</a>
+              <a th:href="@{/owner/mess/delete/{id}(id=${mess.id})}" class="delete-btn"
+                 onclick="return confirm('Delete this mess record?')">🗑️ Delete</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>

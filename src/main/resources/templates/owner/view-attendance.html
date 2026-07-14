@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>View Attendance</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id=view-attendance-page>
+<div class="view-attendance-container">
+
+    <!-- Header -->
+    <div class="view-attendance-header">
+        <h2>📋 Attendance Report</h2>
+        <a href="/owner/attendance" class="back-btn">+ Mark Attendance</a>
+        <a href="/owner/generate-bill-section" class="back-btn" style="background:rgba(79,145,205,0.15);color:#4f91cd;border:1px solid rgba(79,145,205,0.3);">🧾 Go to Generate Bill</a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-row">
+
+        <div class="s-card">
+            <h4>Total Records</h4>
+            <div class="val" th:text="${#lists.size(attendanceList)}">0</div>
+        </div>
+
+        <div class="s-card">
+            <h4>Total Lunch</h4>
+            <div class="val"
+                 th:text="${totalLunch}">0</div>
+        </div>
+
+        <div class="s-card">
+            <h4>Total Dinner</h4>
+            <div class="val"
+               th:text="${totalDinner}">0</div>
+        </div>
+
+        <div class="s-card orange">
+            <h4>Total Amount</h4>
+            <div class="val">
+                ₹ <span th:text="${#numbers.formatDecimal(totalAmount,1,0)}">0</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Sr.</th>
+                <th>Customer Name</th>
+                <th>Mess Name</th>
+                <th>Month</th>
+                <th>Day</th>
+                <th>Date</th>
+                <th>Lunch</th>
+                <th>Lunch Tiffin</th>
+                <th>Dinner</th>
+                <th>Dinner Tiffin</th>
+                <th>Lunch Count</th>
+                <th>Dinner Count</th>
+                <th>Total</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+
+            <tr th:if="${#lists.isEmpty(attendanceList)}">
+                <td colspan="14" class="no-data">No Attendance Records Found</td>
+            </tr>
+
+            <tr th:each="att, stat : ${attendanceList}">
+                <td class="sr"  th:text="${stat.count}"></td>
+                <td class="name-cell" th:text="${att.customerName}"></td>
+                <td class="mess-cell"><span class="mess-badge-pill" th:text="${att.messName}"></span></td>
+                <td th:text="${att.monthName}"></td>
+                <td th:text="${#numbers.formatInteger(att.dayNumber, 2)}"></td>
+                <td th:text="${att.attendanceDate}"></td>
+
+                <!-- Lunch attendance -->
+                <td>
+                    <span th:class="${att.lunchAttendance == 'Present'} ? 'badge badge-present' : 'badge badge-absent'"
+                          th:text="${att.lunchAttendance}"></span>
+                </td>
+
+                <!-- Lunch tiffin type -->
+                <td>
+                    <span th:if="${att.lunchAttendance == 'Present'}"
+                          th:class="${att.lunchTiffin == 'Half'} ? 'badge badge-half' : 'badge badge-full'"
+                          th:text="${att.lunchTiffin}"></span>
+                    <span th:if="${att.lunchAttendance != 'Present'}"
+                          class="badge badge-na">-</span>
+                </td>
+
+                <!-- Dinner attendance -->
+                <td>
+                    <span th:class="${att.dinnerAttendance == 'Present'} ? 'badge badge-present' : 'badge badge-absent'"
+                          th:text="${att.dinnerAttendance}"></span>
+                </td>
+
+                <!-- Dinner tiffin type -->
+                <td>
+                    <span th:if="${att.dinnerAttendance == 'Present'}"
+                          th:class="${att.dinnerTiffin == 'Half'} ? 'badge badge-half' : 'badge badge-full'"
+                          th:text="${att.dinnerTiffin}"></span>
+                    <span th:if="${att.dinnerAttendance != 'Present'}"
+                          class="badge badge-na">-</span>
+                </td>
+
+                <td th:text="${att.lunchCount}"></td>
+                <td th:text="${att.dinnerCount}"></td>
+                <td th:text="${att.totalAttendance}"></td>
+
+                <td class="amount-cell">
+                    ₹ <span th:text="${#numbers.formatDecimal(att.amount, 1, 0)}"></span>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer-bar" th:if="${not #lists.isEmpty(attendanceList)}">
+        <span>Total Records: <span th:text="${#lists.size(attendanceList)}"></span></span>
+        <span>Grand Total: ₹ <span th:text="${#numbers.formatDecimal(totalAmount, 1, 0)}"></span></span>
+    </div>
+
+</div>
+</body>
+</html>

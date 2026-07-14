@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment Management - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="payment-page">
+<div class="payment-sidebar">
+  <div class="payment-logo-section">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h2>MessMate</h2>
+  </div>
+  <a href="/owner/dashboard">🏠 Dashboard</a>
+  <a href="/owner/mess-owner-details">🏢 Mess Details</a>
+  <a href="/owner/attendance">📊 Attendance</a>
+  <a href="/owner/generate-bill-section">🧾 Generate Bill</a>
+  <a href="/owner/payments" class="active">💳 Payments</a>
+  <a href="/owner/monthly-status">📅 Monthly Status</a>
+  <a href="/owner/customer-details">👥 Customers</a>
+  <a href="/owner/leave-requests">🚪 Leave Requests</a>
+  <a href="/logout" class="logout">⬅️ Logout</a>
+</div>
+
+<div class="payment-main">
+  <div class="payment-page-header">
+    <h1>💳 Payment Management</h1>
+    <div class="payment-header-right">
+      <span class="payment-month-badge" th:text="${currentMonth}">MONTH</span>
+      <a href="/owner/dashboard" class="back-btn">← Dashboard</a>
+    </div>
+  </div>
+
+  <div th:if="${param.success}" class="alert-success">✅ Payment recorded successfully!</div>
+  <div th:if="${param.updated}" class="alert-success">✅ Payment record updated successfully!</div>
+  <div th:if="${param.deleted}" class="alert-success">🗑️ Payment record deleted successfully!</div>
+
+  <div class="payment-summary-grid">
+    <div class="s-card blue">
+      <h4>Total Customers</h4>
+      <div class="num" th:text="${totalCustomers}">0</div>
+    </div>
+    <div class="s-card orange">
+      <h4>Pending Bills</h4>
+      <div class="num" th:text="${totalPending}">0</div>
+    </div>
+    <div class="s-card green">
+      <h4>Total Collected</h4>
+      <div class="num">₹<span th:text="${#numbers.formatDecimal(totalCollected,1,0)}">0</span></div>
+    </div>
+  </div>
+
+  <div class="glass-table">
+    <div class="table-header">
+      <h3>📋 Customer Payment Status — <span th:text="${currentMonth}"></span></h3>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sr.</th>
+            <th>Customer Name</th>
+            <th>Attendance</th>
+            <th>Bill Amount</th>
+            <th>Payment Mode</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(paymentRows)}">
+            <td colspan="7" class="no-data">📭 No customers found for this mess</td>
+          </tr>
+          <tr th:each="row, stat : ${paymentRows}">
+            <td th:text="${stat.count}"></td>
+            <td class="name-cell" th:text="${row.customerName}"></td>
+            <td class="att-cell" th:text="${row.totalAttendance}"></td>
+            <td class="amount-cell">₹<span th:text="${#numbers.formatDecimal(row.totalAmount,1,0)}"></span></td>
+
+            <!-- Payment Mode Column -->
+            <td>
+              <span th:if="${row.paymentMode == 'ONLINE'}" class="badge badge-paid">🟢 ONLINE</span>
+              <span th:if="${row.paymentMode == 'CASH'}"   class="badge badge-cash">💵 CASH</span>
+              <span th:if="${row.paymentMode == null}"     class="badge badge-pending">— N/A</span>
+            </td>
+
+            <!-- Status Column -->
+            <td>
+              <span th:if="${row.paymentStatus == 'PAID'}"     class="badge badge-paid">✅ PAID</span>
+              <span th:if="${row.paymentStatus == 'PENDING'}"  class="badge badge-pending">⏳ PENDING</span>
+              <span th:if="${row.paymentStatus == 'UNPAID'}"   class="badge badge-unpaid">❌ UNPAID</span>
+              <span th:if="${row.paymentStatus == 'NOT_SENT'}" class="badge badge-notsent">—</span>
+            </td>
+
+            <!-- Actions Column: Online/Cash buttons + WhatsApp, or Edit/Delete once recorded -->
+            <td>
+              <div th:if="${row.paymentStatus != 'PAID'}" class="mode-btns">
+                <!-- Online Button -->
+                <form th:action="@{/owner/payments/mark}" method="post" style="width:100%;">
+                  <input type="hidden" name="customerName" th:value="${row.customerName}">
+                  <input type="hidden" name="messName"     th:value="${row.messName}">
+                  <input type="hidden" name="totalAmount"  th:value="${row.totalAmount}">
+                  <input type="hidden" name="billMonth"    th:value="${row.billMonth}">
+                  <input type="hidden" name="paymentMode"  value="ONLINE">
+                  <button type="submit" class="btn-mode-online">🟢 Online</button>
+                </form>
+                <!-- Cash Button -->
+                <form th:action="@{/owner/payments/mark}" method="post" style="width:100%;">
+                  <input type="hidden" name="customerName" th:value="${row.customerName}">
+                  <input type="hidden" name="messName"     th:value="${row.messName}">
+                  <input type="hidden" name="totalAmount"  th:value="${row.totalAmount}">
+                  <input type="hidden" name="billMonth"    th:value="${row.billMonth}">
+                  <input type="hidden" name="paymentMode"  value="CASH">
+                  <button type="submit" class="btn-mode-cash">💵 Cash</button>
+                </form>
+                <!-- WhatsApp Bill: marks the bill as sent (status becomes Pending) then opens WhatsApp -->
+                <button class="btn-wa"
+                  th:attr="onclick=|sendBillWA('${row.phone}','${row.customerName}','${row.messName}','${row.totalAmount}','${upiId}','${row.billMonth}')|">
+                  📲 <span th:text="${row.paymentStatus == 'NOT_SENT' ? 'Send Bill via WhatsApp' : 'WhatsApp Bill'}"></span>
+                </button>
+              </div>
+
+              <div th:if="${row.paymentStatus == 'PAID'}" class="already-paid-wrap">
+                <button class="btn-edit" type="button"
+                  th:attr="onclick=|openEditModal('${row.paymentId}','${row.paymentMode}','${row.paymentStatus}','${row.totalAmount}')|">
+                  ✏️ Edit
+                </button>
+                <form th:action="@{'/owner/payments/delete/' + ${row.paymentId}}" method="post" style="width:100%;"
+                      onsubmit="return confirm('Delete this payment record? This cannot be undone.');">
+                  <button type="submit" class="btn-delete">🗑️ Delete</button>
+                </form>
+                <button class="btn-wa"
+                  th:attr="onclick=|sendBillWA('${row.phone}','${row.customerName}','${row.messName}','${row.totalAmount}','${upiId}','${row.billMonth}')|">
+                  📲 Resend WhatsApp
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Edit Payment Modal -->
+  <div class="modal-overlay" id="editModalOverlay">
+    <div class="modal-box">
+      <h3>✏️ Edit Payment Record</h3>
+      <form id="editPaymentForm" method="post">
+        <label>Payment Mode</label>
+        <select name="paymentMode" id="editPaymentMode">
+          <option value="ONLINE">🟢 Online</option>
+          <option value="CASH">💵 Cash</option>
+        </select>
+        <label>Payment Status</label>
+        <select name="paymentStatus" id="editPaymentStatus">
+          <option value="PAID">✅ Paid</option>
+          <option value="PENDING">⏳ Pending</option>
+          <option value="UNPAID">❌ Unpaid</option>
+        </select>
+        <label>Amount (₹)</label>
+        <input type="number" step="1" name="amount" id="editAmount">
+        <div class="modal-actions">
+          <button type="button" class="modal-cancel" onclick="closeEditModal()">Cancel</button>
+          <button type="submit" class="modal-save">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="footer-bar" th:if="${not #lists.isEmpty(paymentRows)}">
+    <span>Mess: <strong th:text="${ownerMessName}"></strong></span>
+    <span>Month: <strong th:text="${currentMonth}"></strong></span>
+    <span>Customers: <strong th:text="${totalCustomers}"></strong></span>
+  </div>
+</div>
+
+<script>
+async function sendBillWA(phone, name, mess, amount, upiId, billMonth) {
+  const month   = new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  const today   = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  const amt     = Math.round(amount);
+  const payLink = `${window.location.origin}/customer/payment`;
+  const upiLink = upiId
+    ? `upi://pay?pa=${upiId}&pn=${encodeURIComponent(mess)}&am=${amt}&cu=INR&tn=${encodeURIComponent('Mess Bill '+month)}`
+    : payLink;
+
+  if (!phone || phone.length < 10) { alert('Phone number not found!'); return; }
+
+  // Mark the bill as sent on the server first — only after this does the
+  // customer's status move from "Not Sent" to "Pending".
+  try {
+    const params = new URLSearchParams();
+    params.append('customerName', name);
+    params.append('messName', mess);
+    params.append('totalAmount', amount);
+    params.append('billMonth', billMonth);
+    await fetch('/owner/payments/send-bill', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString()
+    });
+  } catch (e) {
+    console.error('Could not mark bill as sent:', e);
+  }
+
+  const msg =
+`╔══════════════════════════════╗
+        🍽️ *MESSMATE BILL* 🍽️
+╚══════════════════════════════╝
+
+*Dear ${name},*
+
+Your mess bill for *${month}* is ready.
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+🏠 *Mess:* ${mess}
+📅 *Date:* ${today}
+━━━━━━━━━━━━━━━━━━━━━━━━
+
+💰 *Total Amount: ₹${amt}*
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+📲 *Scan QR / Pay via UPI:*
+${upiLink}
+
+🌐 *Open Payment Page:*
+${payLink}
+━━━━━━━━━━━━━━━━━━━━━━━━
+
+Please pay at the earliest.
+🙏 *Thank you! — MessMate* 🍽️`;
+
+  window.open('https://wa.me/91' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+  window.location.reload(); // refresh table so status now shows Pending/Unpaid
+}
+
+function openEditModal(paymentId, mode, status, amount) {
+  document.getElementById('editPaymentForm').action = '/owner/payments/update/' + paymentId;
+  document.getElementById('editPaymentMode').value   = mode;
+  document.getElementById('editPaymentStatus').value = status;
+  document.getElementById('editAmount').value        = Math.round(amount);
+  document.getElementById('editModalOverlay').classList.add('show');
+}
+function closeEditModal() {
+  document.getElementById('editModalOverlay').classList.remove('show');
+}
+</script>
+</body>
+</html>

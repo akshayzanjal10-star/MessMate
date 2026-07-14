@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Details - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="customer-details-page">
+<div class="customer-details-sidebar">
+  <div class="customer-details-logo-section">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h2>MessMate</h2>
+  </div>
+  <a href="/owner/dashboard">🏠 Dashboard</a>
+  <a href="/owner/mess-owner-details">🏢 Mess Details</a>
+  <a href="/owner/attendance">📊 Attendance</a>
+  <a href="/owner/generate-bill-section">🧾 Generate Bill</a>
+  <a href="/owner/payments">💳 Payments</a>
+  <a href="/owner/monthly-status">📅 Monthly Status</a>
+  <a href="/owner/customer-details" class="active">👥 Customers</a>
+  <a href="/owner/leave-requests">🚪 Leave Requests</a>
+  <a href="/logout" class="logout">⬅️ Logout</a>
+</div>
+<div class="customer-details-main">
+  <div class="customer-details-page-header">
+    <h1>👥 My Customers</h1>
+    <div class="header-right">
+      <span class="count-badge" th:text="${customerList != null ? customerList.size() + ' Customers' : '0 Customers'}"></span>
+      <a href="/owner/dashboard" class="back-btn">← Dashboard</a>
+    </div>
+  </div>
+  <div class="glass-table">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sr.</th><th>Full Name</th><th>Email</th><th>Phone</th>
+            <th>Address</th><th>Food Type</th><th>Tiffin Time</th><th>Join Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(customerList)}">
+            <td colspan="8" class="no-data">📭 No customers found for your mess</td>
+          </tr>
+          <tr th:each="c, stat : ${customerList}">
+            <td th:text="${stat.count}"></td>
+            <td class="name-cell" th:text="${c.fullName}"></td>
+            <td th:text="${c.email}"></td>
+            <td th:text="${c.phone}"></td>
+            <td th:text="${c.address}"></td>
+            <td><span class="badge-food badge" th:text="${c.foodType}"></span></td>
+            <td><span class="badge-time badge" th:text="${c.tiffinTime}"></span></td>
+            <td th:text="${c.joinDate}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>

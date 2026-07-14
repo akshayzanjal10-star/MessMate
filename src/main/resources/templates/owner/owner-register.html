@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner Registration - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="owner-register">
+<div class="register-card">
+  <div class="logo-wrap">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h1>MessMate</h1>
+    <p>🏢 Owner Registration</p>
+  </div>
+
+  <div th:if="${error}"   class="alert alert-danger">⚠️ <span th:text="${error}"></span></div>
+  <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+
+  <form th:action="@{/owner/save}" method="post">
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" name="fullName" placeholder="Enter your full name" required>
+    </div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" name="email" placeholder="owner@email.com" required>
+    </div>
+    <div class="form-group">
+      <label>Phone Number</label>
+      <input type="text" name="phone" placeholder="+91 98765 43210" required>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" placeholder="Create a strong password" required>
+    </div>
+    <button type="submit" class="btn-reg">📝 Register as Owner</button>
+  </form>
+
+  <div class="divider">— Already registered? —</div>
+  <div class="links">
+    <a href="/owner/login">Login here → <span>Owner Login</span></a>
+  </div>
+</div>
+
+<!-- Success Popup -->
+<div th:if="${successPopup}" class="popup-overlay">
+  <div class="popup-box">
+    <div class="icon">🎉</div>
+    <h2>Registration Successful!</h2>
+    <p>Welcome to MessMate! Now set up your mess details.</p>
+    <button type="button" onclick="window.location.href='/owner/mess-details'">Setup Mess Details →</button>
+  </div>
+</div>
+</body>
+</html>

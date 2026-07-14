@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mess Details — MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="mess-form-page">
+
+  <div class="mess-form-card" id="mess-form-card">
+   <div class="mess-form-logo">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+  </div>
+
+    <!-- Header -->
+    <h2 class="mess-form-title">Mess Details</h2>
+    <p class="mess-portal-label">MessMate Owner Portal</p>
+
+    <!-- Success Message -->
+    <div th:if="${success}" class="mess-success-msg">
+      <span th:text="${success}"></span>
+    </div>
+
+    <form th:action="@{/owner/mess-details/save}"
+          method="post"
+          th:object="${messDetails}"
+          class="mess-details-form"
+          id="mess-details-form">
+
+      <!-- ── Row 1: 4-column top fields ── -->
+      <div class="top-fields-grid">
+        <div class="mp-field">
+          <label class="mp-label">Mess Name</label>
+          <input type="text" th:field="*{messName}" placeholder="e.g. Shree Mess" class="mess-input" required>
+        </div>
+        <div class="mp-field">
+          <label class="mp-label">Owner Name</label>
+          <input type="text" th:field="*{ownerName}" placeholder="Full name" class="mess-input" required>
+        </div>
+        <div class="mp-field">
+          <label class="mp-label">Email</label>
+          <input type="email" th:field="*{email}" placeholder="owner@email.com" class="mess-input" required>
+        </div>
+        <div class="mp-field">
+          <label class="mp-label">Phone</label>
+          <input type="text" th:field="*{phone}" placeholder="+91 98765 43210" class="mess-input" required>
+        </div>
+      </div>
+
+      <!-- ── Row 2: Address + Food Type ── -->
+      <div class="mid-fields-grid">
+        <div class="mp-field">
+          <label class="mp-label">Address</label>
+          <textarea th:field="*{address}" class="mess-textarea" placeholder="Full mess address…"></textarea>
+        </div>
+        <div class="mp-field">
+          <label class="mp-label">Food Type</label>
+          <select th:field="*{foodType}" class="mess-select">
+            <option value="">Select food type</option>
+            <option value="Veg">Veg</option>
+            <option value="Non-Veg">Non-Veg</option>
+            <option value="Both">Both</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ── Divider ── -->
+      <div class="section-divider">Tiffin Plans</div>
+
+      <!-- ── Tiffin Cards: Half LEFT | Full RIGHT ── -->
+      <div class="tiffin-sections">
+
+        <!-- HALF TIFFIN (Left) -->
+        <div class="half-card">
+          <h3>Half Tiffin <span class="t-badge">Half Plan</span></h3>
+          <div class="mp-field">
+            <label class="mp-label">Menu Items</label>
+            <textarea th:field="*{halfMenu}" class="mess-textarea" placeholder="Dal, Roti, Sabzi, Rice…"></textarea>
+          </div>
+          <div class="price-row">
+            <div class="mp-field">
+              <label class="mp-label">Per Day Price</label>
+              <input type="number" th:field="*{halfDayPrice}" class="mess-input" placeholder="&#8377; 0">
+            </div>
+            <div class="mp-field">
+              <label class="mp-label">Monthly Price</label>
+              <input type="number" th:field="*{halfPrice}" class="mess-input" placeholder="&#8377; 0">
+            </div>
+          </div>
+        </div>
+
+        <!-- FULL TIFFIN (Right) -->
+        <div class="full-card">
+          <h3>Full Tiffin <span class="t-badge">Full Plan</span></h3>
+          <div class="mp-field">
+            <label class="mp-label">Menu Items</label>
+            <textarea th:field="*{fullMenu}" class="mess-textarea" placeholder="Dal, Roti, Sabzi, Rice, Dessert…"></textarea>
+          </div>
+          <div class="price-row">
+            <div class="mp-field">
+              <label class="mp-label">Per Day Price</label>
+              <input type="number" th:field="*{fullDayPrice}" class="mess-input" placeholder="&#8377; 0">
+            </div>
+            <div class="mp-field">
+              <label class="mp-label">Monthly Price</label>
+              <input type="number" th:field="*{totalPrice}" class="mess-input" placeholder="&#8377; 0">
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /tiffin-sections -->
+
+      <!-- ── Submit ── -->
+      <button type="submit" class="mess-submit-btn" id="mess-submit-btn">
+        Save Mess Details
+      </button>
+
+    </form>
+  </div>
+
+</body>
+</html>

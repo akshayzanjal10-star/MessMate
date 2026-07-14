@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Attendance - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="my-attendance-page">
+<div class="my-attendance-sidebar">
+  <div class="my-attendance-logo-section">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h2>MessMate</h2>
+    <p th:text="${customerName}">Customer</p>
+  </div>
+  <a href="/customer/dashboard">🏠 Dashboard</a>
+  <a href="/customer/my-mess">🏢 My Mess Details</a>
+  <a href="/customer/my-attendance" class="active">📊 Attendance</a>
+  <a href="/customer/payment-history">📋 Payment History</a>
+  <a href="/customer/monthly-status">📅 Monthly Status</a>
+  <a href="/customer/leave">🚪 Leave Mess</a>
+  <a href="/logout" class="logout">⬅️ Logout</a>
+</div>
+<div class="my-attendance-main">
+  <div class="my-attendance-page-header">
+    <h1>📊 My Attendance</h1>
+    <p>Current month attendance details</p>
+  </div>
+  <div class="my-attendance-summary-grid">
+    <div class="my-attendance-s-card orange">
+      <h4>Month</h4>
+      <div class="num" style="font-size:16px;" th:text="${currentMonth}">JUNE</div>
+    </div>
+    <div class="my-attendance-s-card blue">
+      <h4>Total Lunch</h4>
+      <div class="num" th:text="${monthLunch}">0</div>
+    </div>
+    <div class="my-attendance-s-card purple">
+      <h4>Total Dinner</h4>
+      <div class="num" th:text="${monthDinner}">0</div>
+    </div>
+    <div class="my-attendance-s-card green">
+      <h4>Bill Amount</h4>
+      <div class="num">₹<span th:text="${#numbers.formatDecimal(monthAmount,1,0)}">0</span></div>
+    </div>
+  </div>
+  <div class="my-attendance-glass-table">
+    <div class="my-attendance-table-header">
+      <h3>📋 Attendance Records</h3>
+      <span class="month-badge" th:text="${currentMonth}">JUNE</span>
+    </div>
+    <div class="my-attendance-table-wrap">
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Lunch</th><th>Dinner</th><th>Total</th><th>Tiffin Type</th><th>Amount</th></tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(attendanceList)}">
+            <td colspan="6" class="no-data">📭 No attendance records for this month</td>
+          </tr>
+          <tr th:each="att : ${attendanceList}">
+            <td th:text="${att.attendanceDate}"></td>
+            <td th:text="${att.lunchCount != null ? att.lunchCount : 0}"></td>
+            <td th:text="${att.dinnerCount != null ? att.dinnerCount : 0}"></td>
+            <td th:text="${att.totalAttendance != null ? att.totalAttendance : 0}"></td>
+            <td>
+              <span th:if="${att.lunchTiffin != null and !att.lunchTiffin.isEmpty()}" th:text="'🌤️ ' + ${att.lunchTiffin}"></span>
+              <span th:if="${att.lunchTiffin != null and att.dinnerTiffin != null and !att.lunchTiffin.isEmpty() and !att.dinnerTiffin.isEmpty()}"> / </span>
+              <span th:if="${att.dinnerTiffin != null and !att.dinnerTiffin.isEmpty()}" th:text="'🌙 ' + ${att.dinnerTiffin}"></span>
+            </td>
+            <td class="amount-cell">₹<span th:text="${#numbers.formatDecimal(att.amount != null ? att.amount : 0, 1, 0)}"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>

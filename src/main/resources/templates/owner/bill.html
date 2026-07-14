@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generate Bill - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="bill-page">
+<div class="bill-container">
+  <a href="/owner/dashboard" class="back-btn">← Dashboard</a>
+
+  <!-- Hidden values for JS -->
+  <span id="hPhone"   th:text="${customerPhone}"   style="display:none;"></span>
+  <span id="hName"    th:text="${customerName}"    style="display:none;"></span>
+  <span id="hMess"    th:text="${messName}"        style="display:none;"></span>
+  <span id="hAtt"     th:text="${totalAttendance}" style="display:none;"></span>
+  <span id="hAmount"  th:text="${totalAmount}"     style="display:none;"></span>
+  <span id="hUpi"     th:text="${upiId}"           style="display:none;"></span>
+  <span id="hCName"   th:text="${customerName}"    style="display:none;"></span>
+  <span id="hBillMonth" th:text="${billMonth}"     style="display:none;"></span>
+
+  <div class="bill-card">
+    <div class="bill-header">
+      <div class="icon">🍽️</div>
+      <h1>MESS BILL</h1>
+      <p>Monthly Bill Statement — MessMate</p>
+      <p th:if="${isEdited}" style="color:#ffd54f; font-size:13px; margin-top:4px;">✏️ Owner ne is mahine ka bill manually edit kiya hai</p>
+    </div>
+    <div class="bill-body">
+      <div class="two-col">
+
+        <!-- Left: Bill Details -->
+        <div>
+          <div class="info-grid">
+            <div class="info-row-g">
+              <span class="info-label">👤 Customer</span>
+              <span class="info-value" th:text="${customerName}"></span>
+            </div>
+            <div class="info-row-g">
+              <span class="info-label">🏠 Mess</span>
+              <span class="info-value" th:text="${messName}"></span>
+            </div>
+            <div class="info-row-g">
+              <span class="info-label">📞 Phone</span>
+              <span class="info-value" th:text="${customerPhone}"></span>
+            </div>
+            <div class="info-row-g">
+              <span class="info-label">🍱 Lunch</span>
+              <span class="info-value"><input type="number" id="billLunchInput" class="field-input" readonly th:value="${totalLunch}"></span>
+            </div>
+            <div class="info-row-g">
+              <span class="info-label">🌙 Dinner</span>
+              <span class="info-value"><input type="number" id="billDinnerInput" class="field-input" readonly th:value="${totalDinner}"></span>
+            </div>
+            <div class="info-row-g">
+              <span class="info-label">📊 Total Days</span>
+              <span class="info-value"><input type="number" id="billAttendanceInput" class="field-input" readonly th:value="${totalAttendance}"></span>
+            </div>
+          </div>
+          <div class="total-box">
+            <p>Total Bill Amount</p>
+            <div class="amount">₹ <input type="number" id="billAmountInput" class="amount-input" readonly
+                   th:value="${#numbers.formatDecimal(totalAmount,1,0)}"></div>
+            <div class="edit-hint" id="editHint">✏️ Editing — adjust the fields above, then click Save</div>
+          </div>
+        </div>
+
+        <!-- Right: QR Scanner -->
+        <div class="qr-panel">
+          <h3>📲 Payment QR Code</h3>
+          <div th:if="${qrImage != null and !#strings.isEmpty(qrImage)}">
+            <div class="qr-wrap">
+              <img th:src="'data:image/png;base64,' + ${qrImage}" alt="UPI QR">
+            </div>
+            <div class="upi-info" th:if="${upiId != null}">UPI: <span th:text="${upiId}"></span></div>
+          </div>
+          <div th:if="${qrImage == null or #strings.isEmpty(qrImage)}" class="qr-empty">
+            <p>📵 QR not set up.<br>Go to QR Scanner Setup.</p>
+          </div>
+          <div class="qr-hint">Customer can scan to pay ₹<span id="qrHintAmount" th:text="${#numbers.formatDecimal(totalAmount,1,0)}"></span></div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-section">
+        <div class="btn-row">
+          <button class="btn btn-print" onclick="window.print()">🖨️ Print Bill</button>
+          <a th:href="@{/owner/download-bill(customerName=${customerName})}" class="btn btn-pdf">📥 Download PDF</a>
+        </div>
+        <!-- Edit Bill + WhatsApp side by side -->
+        <div class="wa-row">
+          <button class="btn btn-wa" onclick="sendWhatsApp()">
+            📲 Send WhatsApp Bill to Customer
+          </button>
+          <button class="btn btn-edit-bill" id="editBillBtn" onclick="toggleEditBill()" type="button">
+            ✏️ Edit Bill
+          </button>
+        </div>
+        <div class="btn-row" style="margin-top:10px;">
+          <a href="/owner/dashboard" class="btn btn-back">← Dashboard</a>
+          <a href="/owner/attendance" class="btn btn-back">📊 Attendance</a>
+        </div>
+      </div>
+    </div>
+    <div class="bill-footer">Powered by MessMate — Smart Mess Management System</div>
+  </div>
+</div>
+
+<script>
+async function toggleEditBill() {
+  const fieldIds = ['billLunchInput', 'billDinnerInput', 'billAttendanceInput', 'billAmountInput'];
+  const fields = fieldIds.map(id => document.getElementById(id));
+  const btn   = document.getElementById('editBillBtn');
+  const hint  = document.getElementById('editHint');
+
+  const isEditing = !fields[0].hasAttribute('readonly');
+
+  if (isEditing) {
+    // Save: validate, then persist to the server so the edit sticks
+    // everywhere (view, PDF, WhatsApp) for this customer + this month.
+    for (const f of fields) {
+      if (f.value === '' || parseFloat(f.value) < 0) {
+        alert('Please enter valid values for all fields.');
+        return;
+      }
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    try {
+      const params = new URLSearchParams();
+      params.append('customerName', document.getElementById('hCName').textContent.trim());
+      params.append('messName',     document.getElementById('hMess').textContent.trim());
+      params.append('billMonth',    document.getElementById('hBillMonth').textContent.trim());
+      params.append('lunch',        document.getElementById('billLunchInput').value);
+      params.append('dinner',       document.getElementById('billDinnerInput').value);
+      params.append('attendance',   document.getElementById('billAttendanceInput').value);
+      params.append('amount',       document.getElementById('billAmountInput').value);
+
+      const res = await fetch('/owner/save-bill-edit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: params.toString()
+      });
+      if (!res.ok) throw new Error('save failed');
+    } catch (e) {
+      alert('⚠️ Bill save nahi ho paya, internet/server check karein aur dobara try karein.');
+      btn.disabled = false;
+      btn.textContent = '💾 Save Bill';
+      return;
+    }
+
+    fields.forEach(f => f.setAttribute('readonly', 'readonly'));
+    btn.disabled = false;
+    btn.textContent = '✏️ Edit Bill';
+    btn.classList.remove('active');
+    hint.classList.remove('show');
+
+    document.getElementById('qrHintAmount').textContent = Math.round(parseFloat(document.getElementById('billAmountInput').value));
+    document.getElementById('hAmount').textContent = document.getElementById('billAmountInput').value;
+    document.getElementById('hAtt').textContent     = document.getElementById('billAttendanceInput').value;
+  } else {
+    // Enter edit mode for every bill field
+    fields.forEach(f => f.removeAttribute('readonly'));
+    fields[0].focus();
+    fields[0].select();
+    btn.textContent = '💾 Save Bill';
+    btn.classList.add('active');
+    hint.classList.add('show');
+  }
+}
+
+async function sendWhatsApp() {
+  var phone  = document.getElementById('hPhone').textContent.trim();
+  var name   = document.getElementById('hName').textContent.trim();
+  var mess   = document.getElementById('hMess').textContent.trim();
+
+  // If still in edit mode, lock it in first so the edited values are used
+  var amountInput = document.getElementById('billAmountInput');
+  if (!amountInput.hasAttribute('readonly')) {
+    toggleEditBill();
+  }
+  var att    = document.getElementById('hAtt').textContent.trim();
+  var lunch  = document.getElementById('billLunchInput').value;
+  var dinner = document.getElementById('billDinnerInput').value;
+  var amount = Math.round(parseFloat(amountInput.value));
+  var upiId  = document.getElementById('hUpi').textContent.trim();
+  var billMonth = document.getElementById('hBillMonth').textContent.trim();
+
+  if (!phone || phone.trim().length < 10) {
+    alert('⚠️ Customer phone number not found!\nPlease update customer details first.');
+    return;
+  }
+
+  // Mark the bill as sent on the server first — only after this does the
+  // customer's status move from "Not Sent" to "Pending".
+  try {
+    const params = new URLSearchParams();
+    params.append('customerName', name);
+    params.append('messName', mess);
+    params.append('totalAmount', amount);
+    params.append('billMonth', billMonth);
+    await fetch('/owner/payments/send-bill', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString()
+    });
+  } catch (e) {
+    console.error('Could not mark bill as sent:', e);
+  }
+
+  var today = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  var month = new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+
+  var upiLink = upiId
+    ? 'upi://pay?pa=' + upiId + '&pn=' + encodeURIComponent(mess) + '&am=' + amount + '&cu=INR&tn=' + encodeURIComponent('Mess Bill ' + month)
+    : '' + window.location.origin + '/customer/payment';
+
+  var msg = '╔══════════════════════════════╗\n'
+          + '       🍽️ *MESSMATE BILL* 🍽️\n'
+          + '╚══════════════════════════════╝\n\n'
+          + '*Dear ' + name + ',*\n\n'
+          + 'Your mess bill for *' + month + '* is ready.\n\n'
+          + '━━━━━━━━━━━━━━━━━━━━━━━━\n'
+          + '👤 *Customer:* ' + name + '\n'
+          + '🏠 *Mess:* ' + mess + '\n'
+          + '📅 *Date:* ' + today + '\n'
+          + '🍱 *Lunch:* ' + lunch + '\n'
+          + '🌙 *Dinner:* ' + dinner + '\n'
+          + '📊 *Total Days:* ' + att + '\n'
+          + '━━━━━━━━━━━━━━━━━━━━━━━━\n\n'
+          + '💰 *TOTAL BILL: ₹' + amount + '*\n\n'
+          + '━━━━━━━━━━━━━━━━━━━━━━━━\n'
+          + '📲 *Pay via UPI / QR:*\n'
+          + upiLink + '\n\n'
+          + '🌐 *Online Portal:*\n'
+          + '' + window.location.origin + '/customer/payment\n'
+          + '━━━━━━━━━━━━━━━━━━━━━━━━\n\n'
+          + '🙏 *Thank you!*\n'
+          + '_MessMate — Smart Mess Management_ 🍽️';
+
+  var cleanPhone = phone.replace(/\D/g,'');
+  if (cleanPhone.startsWith('91') && cleanPhone.length === 12) {
+    cleanPhone = cleanPhone.substring(2);
+  }
+
+  window.open('https://wa.me/91' + cleanPhone + '?text=' + encodeURIComponent(msg), '_blank');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Mess Details - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="my-mess-details-page">
+<div class="my-mess-details-sidebar">
+  <div class="my-mess-details-logo-section">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h2>MessMate</h2>
+  </div>
+  <a href="/customer/dashboard">🏠 Dashboard</a>
+  <a href="/customer/my-mess" class="active">🏢 My Mess Details</a>
+  <a href="/customer/my-attendance">📊 Attendance</a>
+  <a href="/customer/payment-history">📋 Payment History</a>
+  <a href="/customer/monthly-status">📅 Monthly Status</a>
+  <a href="/customer/leave">🚪 Leave Mess</a>
+  <a href="/logout" class="logout">⬅️ Logout</a>
+</div>
+<div class="my-mess-details-main">
+  <div class="my-mess-details-page-header">
+    <h1>🏢 My Mess Details</h1>
+    <p>Your current mess membership information</p>
+  </div>
+  <div th:if="${param.updated}" class="alert-success">✅ Your details were updated successfully.</div>
+  <div th:if="${param.deleted}" class="alert-info">🗑️ Your mess-details record was deleted.</div>
+
+  <!-- Empty state -->
+  <div th:if="${customerList == null or #lists.isEmpty(customerList)}" class="mess-details-empty">
+    <div class="icon">📭</div>
+    <p>No mess details found. Please join a mess first.</p>
+  </div>
+
+  <!-- Vertical detail cards — one per record, no horizontal scroll needed -->
+  <div class="mess-details-cards">
+    <div class="mess-details-card" th:each="c, stat : ${customerList}">
+      <div class="mdc-header">
+        <div class="mdc-name" th:text="${c.fullName}"></div>
+        <span class="badge" th:text="${c.messName}"></span>
+      </div>
+
+      <div class="mdc-body">
+        <div class="mdc-row">
+          <span class="mdc-label">📧 Email</span>
+          <span class="mdc-value" th:text="${c.email}"></span>
+        </div>
+        <div class="mdc-row">
+          <span class="mdc-label">📞 Phone</span>
+          <span class="mdc-value" th:text="${c.phone}"></span>
+        </div>
+        <div class="mdc-row">
+          <span class="mdc-label">📍 Address</span>
+          <span class="mdc-value" th:text="${c.address}"></span>
+        </div>
+        <div class="mdc-row">
+          <span class="mdc-label">🍱 Food Type</span>
+          <span class="mdc-value">
+            <span th:if="${c.foodType == 'Both'}">🥗🍗 Veg / Non Veg</span>
+            <span th:if="${c.foodType == 'Veg'}">🥗 Veg</span>
+            <span th:if="${c.foodType == 'Non Veg'}">🍗 Non Veg</span>
+            <span th:if="${c.foodType == null or c.foodType.isEmpty()}">N/A</span>
+          </span>
+        </div>
+        <div class="mdc-row">
+          <span class="mdc-label">⏰ Tiffin Time</span>
+          <span class="mdc-value">
+            <span th:if="${c.tiffinTime == 'Both'}">🌤️🌙 Lunch / Dinner</span>
+            <span th:if="${c.tiffinTime == 'Lunch'}">🌤️ Lunch</span>
+            <span th:if="${c.tiffinTime == 'Dinner'}">🌙 Dinner</span>
+            <span th:if="${c.tiffinTime == null or c.tiffinTime.isEmpty()}">N/A</span>
+          </span>
+        </div>
+        <div class="mdc-row">
+          <span class="mdc-label">📅 Join Date</span>
+          <span class="mdc-value" th:text="${c.joinDate}"></span>
+        </div>
+      </div>
+
+      <div class="mdc-footer">
+        <a th:href="@{/customer/my-mess/edit/{id}(id=${c.id})}" class="edit-btn">✏️ Edit</a>
+        <a th:href="@{/customer/my-mess/delete/{id}(id=${c.id})}" class="delete-btn"
+           onclick="return confirm('Delete this mess-details record? This cannot be undone.')">🗑️ Delete</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Available Mess List - MessMate</title>
+<link rel="icon" type="image/png" href="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body id="mess-list-page">
+<div class="mess-list-sidebar">
+  <div class="mess-list-logo-section">
+    <img src="https://img.freepik.com/premium-psd/food-service-logo-food-service-icon-transparent-background_1195761-49716.jpg" alt="Logo">
+    <h2>MessMate</h2>
+  </div>
+  <a href="/customer/dashboard">🏠 Dashboard</a>
+  <a href="/customer/mess-list" class="active">🔍 Find a Mess</a>
+  <a href="/customer/my-mess">🏢 My Mess</a>
+  <a href="/customer/my-attendance">📊 Attendance</a>
+  <a href="/customer/payment-history">📋 Payment History</a>
+  <a href="/customer/monthly-status">📅 Monthly Status</a>
+  <a href="/customer/leave">🚪 Leave Mess</a>
+  <a href="/logout" class="logout">⬅️ Logout</a>
+</div>
+
+<div class="mess-list-main">
+  <div class="mess-list-page-header">
+    <h1>🔍 Available Messes</h1>
+    <p>Browse and join a mess near you</p>
+  </div>
+
+  <div th:if="${#lists.isEmpty(messList)}" class="no-data">
+    <div class="icon">🍽️</div>
+    <p>No mess available right now.</p>
+  </div>
+
+  <div class="mess-list-mess-grid">
+    <div th:each="mess : ${messList}" class="mess-card">
+    <div class="mess-card-header">
+      <div class="mess-list-mess-name" th:text="${mess.messName}">Mess Name</div>
+      <div class="mess-list-mess-owner">👤 Owner: <span th:text="${mess.ownerName}"></span></div>
+    </div>
+      <div class="mess-list-card-body">
+      <div class="info-row">
+        <span class="lbl">📞 Phone</span>
+        <span class="val" th:text="${mess.phone}"></span>
+      </div>
+      <div class="info-row">
+        <span class="lbl">🍽️ Food Type</span>
+        <span class="val" th:text="${mess.foodType}"></span>
+      </div>
+      <div class="info-row address-row">
+        <span class="lbl">📍 Address</span>
+        <span class="val" th:text="${mess.address}"></span>
+      </div>
+      </div>
+
+      <div class="mess-list-tiffin-title">📋 Tiffin Plans</div>
+      <div class="mess-list-price-grid">
+        <!-- Half Tiffin -->
+        <div class="mess-list-price-box">
+          <div class="plan">🥗 Half Tiffin</div>
+          <div class="mess-list-menu-name" th:text="${mess.halfMenu != null ? mess.halfMenu : 'Basic Menu'}"></div>
+          <div class="mess-list-day-price">₹<span th:text="${mess.halfDayPrice}"></span>/day</div>
+          <div class="mess-list-month-price">₹<span th:text="${mess.halfPrice}"></span></div>
+          <div class="mess-list-per-month">per month</div>
+        </div>
+        <!-- Full Tiffin -->
+        <div class="mess-list-price-box">
+          <div class="plan">🍱 Full Tiffin</div>
+          <div class="mess-list-menu-name" th:text="${mess.fullMenu != null ? mess.fullMenu : 'Full Menu'}"></div>
+          <div class="mess-list-day-price">₹<span th:text="${mess.fullDayPrice}"></span>/day</div>
+          <div class="mess-list-month-price">₹<span th:text="${mess.totalPrice}"></span></div>
+          <div class="mess-list-per-month">per month</div>
+        </div>
+      </div>
+
+     <div class="mess-list-card-footer">
+      <a th:href="@{/customer/join/{id}(id=${mess.id})}" class="join-btn"
+         onclick="return confirm('Join ' + this.closest('.mess-card').querySelector('.mess-list-mess-name').textContent + '?')">
+        ✅ Join This Mess
+      </a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
